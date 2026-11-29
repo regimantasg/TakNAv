@@ -35,9 +35,16 @@ Galima tiesiog atidaryti `index.html`. Tokiu atveju OpenStreetMap ir OpenTopoMap
    - **+ Alternatyva** – laikina tiesi atkarpa tarp S, F, maršruto taškų, išsaugotų taškų ar tavo vietos (violetinė punktyrinė).
    - **Išsaugoti maršrutą** – su pavadinimu ir datos štampu; **Mano maršrutai** – atidaryti, ištrinti, ⇩ eksportuoti į failą, įkelti failą.
    - **Aukščiai**: prie taškų ir maršruto atkarpų rodomas aukštis, pakilimas ↗ ir nusileidimas ↘; maršruto linija tamsėja į kalną ir šviesėja nuo kalno (Sluoksniai → Aukščiai ir šlaitų spalvinimas). Duomenys – Mapzen/AWS Terrain Tiles, ~30 m tikslumu.
+   - **⇩ GPX laikrodžiui** – maršrutas Garmin ir kitiems įrenginiams (taškai S, T, M, F ir trasa).
 4. **GPS** (žalias taškas): rodyklė rodo judėjimo kryptį (stovint – pagal kompasą). Viršuje – azimutas ir atstumas iki kito maršruto taško; priėjus taškas pasikeičia automatiškai.
 5. Jungiklis **m / ž.p.** perskaičiuoja atstumus; žingsnių porų skaičius 100 m – Nustatymuose.
 6. Nustatymuose pasirink azimuto atskaitą: tinklelio (transportyras), magnetinis (įvesk deklinaciją iš žemėlapio paraštės) ar tikrasis.
 7. Sluoksniai → bazinis žemėlapis įjungti/išjungti, taktinio neskaidrumas, MGRS tinklelis, **Atsisiųsti matomą** – plytelės offline.
 
 Duomenys saugomi tik telefone (IndexedDB). Atsarginė kopija: Nustatymai → Eksportuoti.
+
+## Garmin laikrodis (pvz. Fenix 7)
+1. Maršruto skiltyje spausk **⇩ GPX laikrodžiui** (arba Mano maršrutai → GPX).
+2. Įkelk: connect.garmin.com → Treniruotės ir planavimas → Trasos (Courses) → Importuoti, ir nusiųsk į laikrodį; arba laikrodį laidu prijunk prie kompiuterio ir GPX įkelk į aplanką `GARMIN/NewFiles`.
+3. Laikrodyje: Navigacija → Trasos → pasirink → Važiuoti/Eiti. Rodomas atstumas ir kryptis iki kito taško.
+4. Kad sutaptų su TakNav: koordinačių formatas MGRS, šiaurės atskaita – tinklelio arba magnetinė (kaip TakNav nustatymuose), atstumai metrais.
