@@ -1,5 +1,5 @@
 // TakNav service worker – programos failai veikia be ryšio (plytelės saugomos atskirai puslapyje)
-const V='taknav-app-v2', FILES=['./','./index.html','./geo.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const V='taknav-app-v3', FILES=['./','./index.html','./geo.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('taknav-app')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

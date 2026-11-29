@@ -2,7 +2,7 @@
 <html lang="lt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1b2318">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -14,10 +14,10 @@
    COLOUR and TYPE: alyvinė tamsi #1b2318, signalinė oranžinė maršrutui, žydra taškams; sisteminis šriftas, lentelės skaitmenys
    LAYOUT: viršuje koordinatė, dešinėje mygtukai, apačioje režimai + išskleidžiamas sąrašas */
 :root{--bg:#1b2318;--pn:#232d1f;--pn2:#2c3827;--ln:#3d4a37;--ink:#eef2e8;--mut:#a7b29d;--acc:#ff6a2b;--pt:#26b8ff;--ok:#8fd16a;--bad:#ff5a5a;
---st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+--st:env(safe-area-inset-top,0px);--sb:max(env(safe-area-inset-bottom,0px),6px)}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 button{background:var(--pn2);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pt);outline-offset:1px}
@@ -326,11 +326,11 @@ function gestures(el,h){
     if(pts.size===1){ tap={...p,t:Date.now()}; drag=!!(h.dragStart&&h.dragStart(p.x,p.y)); }
     else { tap=null; if(drag){ h.dragEnd&&h.dragEnd(); drag=false; } const [a,b]=[...pts.values()]; lastD=Math.hypot(a.x-b.x,a.y-b.y); lastC={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; } });
   el.addEventListener('pointermove',e=>{ const o=pts.get(e.pointerId); if(!o) return; const p=pos(e);
-    if(pts.size===1){ if(tap&&Math.hypot(p.x-tap.x,p.y-tap.y)>8) tap=null; if(drag) h.drag(p.x,p.y); else h.pan(p.x-o.x,p.y-o.y); pts.set(e.pointerId,p); }
+    if(pts.size===1){ if(tap&&Math.hypot(p.x-tap.x,p.y-tap.y)>(e.pointerType==='touch'?14:8)) tap=null; if(drag) h.drag(p.x,p.y); else h.pan(p.x-o.x,p.y-o.y); pts.set(e.pointerId,p); }
     else { pts.set(e.pointerId,p); const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y), c={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; if(lastD) h.zoom(d/lastD,c.x,c.y); h.pan(c.x-lastC.x,c.y-lastC.y); lastD=d; lastC=c; } });
   const up=e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
     if(drag&&!pts.size){ h.dragEnd&&h.dragEnd(); drag=false; }
-    else if(tap&&!pts.size&&Date.now()-tap.t<450) h.tap(tap.x,tap.y);
+    else if(tap&&!pts.size&&Date.now()-tap.t<800){ const t=tap; setTimeout(()=>h.tap(t.x,t.y),e.pointerType==='touch'?60:0); }
     if(pts.size<2) lastD=0; if(!pts.size) tap=null; };
   el.addEventListener('pointerup',up); el.addEventListener('pointercancel',e=>{ tap=null; up(e); });
   el.addEventListener('wheel',e=>{ e.preventDefault(); const p=pos(e); h.zoom(Math.exp(-e.deltaY*.0025),p.x,p.y); },{passive:false});
@@ -449,9 +449,11 @@ let toastT; function toast(t,ms=2600){ const el=$('#toast'); el.textContent=t; e
 
 /* ---------- Dialogai ---------- */
 const dlg=$('#dlg'); let onClose=null;
-function openDlg(t,html,mount,close){ $('#dlgT').textContent=t; $('#dlgB').innerHTML=html; dlg.hidden=false; onClose=close||null; mount&&mount($('#dlgB')); }
+let dlgAt=0, dlgDown=false;
+function openDlg(t,html,mount,close){ $('#dlgT').textContent=t; $('#dlgB').innerHTML=html; dlg.hidden=false; dlgAt=Date.now(); onClose=close||null; mount&&mount($('#dlgB')); }
 function closeDlg(){ dlg.hidden=true; const f=onClose; onClose=null; f&&f(); }
-$('#dlgX').onclick=closeDlg; dlg.addEventListener('click',e=>{ if(e.target===dlg) closeDlg(); });
+$('#dlgX').onclick=closeDlg; dlg.addEventListener('pointerdown',e=>{ dlgDown = e.target===dlg && Date.now()-dlgAt>400; });
+dlg.addEventListener('click',e=>{ if(e.target===dlg && dlgDown) closeDlg(); dlgDown=false; });
 
 function dlgAdd(){
   const fromOpts=[['c','Ekrano centras (kryžiukas)']]; if(gps) fromOpts.push(['g','Mano vieta (GPS)']); if(route.length) fromOpts.push(['r','Paskutinis maršruto taškas']); points.forEach((p,i)=>fromOpts.push(['p'+i,'Taškas '+p.name]));
