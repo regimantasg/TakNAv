@@ -28,8 +28,11 @@ Galima tiesiog atidaryti `index.html`. Tokiu atveju OpenStreetMap ir OpenTopoMap
 
 ## Naudojimas trumpai
 1. **Taktinis** → nufotografuok žemėlapį → priartink ir bakstelėk 3–4 tinklelio sankirtas (kampuose), įvesk MGRS (pvz. `35U LA 86 62`, toliau užtenka `90 62`). 5-as taškas parodo kiekvieno taško patikros paklaidą. **Pririšti**.
-2. **+ Taškas** → MGRS arba azimutas + atstumas nuo kryžiuko / GPS / taško.
+2. **+ Taškas** → MGRS, azimutas + atstumas, **Žemėlapyje** (bakstelėk vietą arba nutaikyk kryžiuką) arba **Mano vieta** (dabartinė GPS vieta).
 3. **Maršrutas** → bakstelėjimai žemėlapyje prideda taškus. Bakstelėjus ant linijos įterpiamas tarpinis taškas (T1, T2… persinumeruoja), jį galima tempti. Apačioje – azimutas, atgalinis azimutas, atstumas, suma.
+   - **S** (mėlynas) – startas, **vėliavėlė** – finišas. Taško kortelėje: **→ Maršruto taškas** / **→ Tarpinis**.
+   - **Palaikius** pirštą ant bet kurio taško – pervadinimas (ten pat ir ištrynimas). Bakstelėjus eilutę lentelėje – taško kortelė su „Ištrinti“.
+   - **+ Alternatyva** – laikina tiesi atkarpa tarp S, F, maršruto taškų, išsaugotų taškų ar tavo vietos (violetinė punktyrinė).
 4. **GPS** (žalias taškas): rodyklė rodo judėjimo kryptį (stovint – pagal kompasą). Viršuje – azimutas ir atstumas iki kito maršruto taško; priėjus taškas pasikeičia automatiškai.
 5. Jungiklis **m / ž.p.** perskaičiuoja atstumus; žingsnių porų skaičius 100 m – Nustatymuose.
 6. Nustatymuose pasirink azimuto atskaitą: tinklelio (transportyras), magnetinis (įvesk deklinaciją iš žemėlapio paraštės) ar tikrasis.
