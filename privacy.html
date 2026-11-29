@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TakNav – privatumo politika</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141a12);--ink:light-dark(#1b2318,#eef2e8);--mut:light-dark(#55604f,#a7b29d);--ln:light-dark(#d9ded3,#2f3a2b);--acc:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px}
+h2{font-size:20px;margin:32px 0 8px}
+p,li{max-width:68ch}
+.meta{color:var(--mut);font-size:15px;margin-bottom:24px}
+.box{border-left:4px solid var(--acc);padding:12px 16px;background:light-dark(#fff7ed,#22180f);border-radius:0 10px 10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+a{color:var(--acc)}
+.todo{background:#fde047;color:#000;padding:0 4px;border-radius:3px}
+hr{border:0;border-top:1px solid var(--ln);margin:40px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>TakNav privatumo politika</h1>
+<div class="meta">Galioja nuo 2026-11-29 · <a href="./">← grįžti į programėlę</a></div>
+
+<div class="box"><b>Trumpai:</b> TakNav nerenka, nesiunčia ir nesaugo jokių tavo duomenų savo serveriuose – tokių serverių nėra. Vieta, nuotraukos, taškai ir maršrutai lieka tik tavo įrenginyje.</div>
+
+<h2>1. Kas mes</h2>
+<p>TakNav – taktinės navigacijos programėlė (MGRS koordinatės, azimutai, atstumai, nufotografuoto taktinio žemėlapio pririšimas). Programėlę kuria ir prižiūri privatus asmuo. Kontaktas klausimams dėl privatumo: <span class="todo">ĮRAŠYK SAVO EL. PAŠTĄ</span>.</p>
+
+<h2>2. Kokius duomenis programėlė naudoja</h2>
+<table>
+<tr><th>Duomenys</th><th>Kam naudojami</th><th>Kur saugomi</th></tr>
+<tr><td>Tiksli vieta (GPS)</td><td>Tavo vietai žemėlapyje, krypčiai, atstumui iki taško rodyti. Naudojama tik kai pats įjungi GPS.</td><td>Niekur nesaugoma ir nesiunčiama; apdorojama tik įrenginyje.</td></tr>
+<tr><td>Nuotraukos (taktinio žemėlapio)</td><td>Žemėlapiui pririšti ir rodyti.</td><td>Tik įrenginio naršyklės saugykloje (IndexedDB).</td></tr>
+<tr><td>Taškai, maršrutai, nustatymai</td><td>Programėlės veikimui.</td><td>Tik įrenginio naršyklės saugykloje.</td></tr>
+<tr><td>Kompaso (orientacijos) jutiklis</td><td>Krypties rodyklei, kai stovi vietoje.</td><td>Niekur nesaugoma.</td></tr>
+</table>
+<p>Programėlė neturi paskyrų, registracijos, reklamos, analitikos ar sekimo įrankių.</p>
+
+<h2>3. Ryšys su trečiosiomis šalimis</h2>
+<p>Programėlė pati jokių tavo duomenų niekam neperduoda. Tačiau, kai įjungtas bazinis žemėlapis, įrenginys tiesiogiai atsisiunčia žemėlapio plyteles iš pasirinkto tiekėjo. Tokio užklausimo metu tiekėjas mato tavo IP adresą ir kurios vietovės plytelės prašomos (t. y. kokią vietovę žiūri):</p>
+<ul>
+<li>OpenStreetMap (tile.openstreetmap.org) – <a href="https://osmfoundation.org/wiki/Privacy_Policy">privatumo politika</a></li>
+<li>OpenTopoMap (opentopomap.org)</li>
+<li>Esri World Imagery (arcgisonline.com) – <a href="https://www.esri.com/en-us/privacy/overview">privatumo politika</a></li>
+<li>Reljefo (aukščių) duomenys – Mapzen Terrain Tiles per Amazon Web Services (s3.amazonaws.com), kai įjungta „Aukščiai ir šlaitų spalvinimas“</li>
+<li>Tavo paties nurodytas plytelių šaltinis, jei jį įvedei</li>
+</ul>
+<p>Bazinį žemėlapį ir aukščius galima išjungti (Sluoksniai) ir dirbti tik su pririštu taktiniu žemėlapiu – tada jokių užklausų žemėlapių ar reljefo tiekėjams nesiunčiama. Programėlės failus tiekia jos talpinimo paslauga (pvz. GitHub Pages), kuri, kaip ir bet kuri svetainė, gali registruoti techninius prisijungimo duomenis (IP adresą, laiką).</p>
+
+<h2>4. Failų eksportas</h2>
+<p>Eksportuodamas žemėlapį ar maršrutą (⇩) sukuri failą savo įrenginyje. Kam jį perduodi – sprendi tu. Faile yra taškų koordinatės ir (žemėlapio atveju) nuotrauka.</p>
+
+<h2>5. Duomenų ištrynimas</h2>
+<p>Duomenis gali ištrinti programėlėje (Nustatymai → Išvalyti viską; Mano žemėlapiai / Mano maršrutai → ✕) arba ištrynęs programėlę ir naršyklės svetainės duomenis. Kadangi duomenų pas mus nėra, iš mūsų jų ištrinti nereikia.</p>
+
+<h2>6. Vaikai</h2>
+<p>Programėlė neskirta jaunesniems nei 13 metų vaikams ir sąmoningai nerenka jokių duomenų.</p>
+
+<h2>7. Pakeitimai</h2>
+<p>Pasikeitus politikai, šiame puslapyje bus atnaujinta galiojimo data.</p>
+
+<hr>
+<h2>Privacy policy (English summary)</h2>
+<p>TakNav does not collect, transmit or store any personal data on its own servers – it has none. Location (GPS), compass, photos of maps, waypoints, routes and settings are processed and stored only on your device (browser storage). There are no accounts, ads, analytics or tracking. When the base map is enabled, your device downloads map tiles directly from the selected provider (OpenStreetMap, OpenTopoMap, Esri World Imagery or a custom source) and, if enabled, elevation tiles from Mapzen Terrain Tiles on AWS; these providers can see your IP address and the requested map area. Both can be turned off. Exported files are created on your device and shared only by you. You can delete all data in the app or by clearing the app's site data. Contact: <span class="todo">YOUR E-MAIL</span>.</p>
+</main>
+</body>
+</html>

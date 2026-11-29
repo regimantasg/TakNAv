@@ -72,7 +72,7 @@ th{font-size:12px;color:var(--mut);font-weight:500;text-align:right;padding:4px 
 td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--ln);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 td.az{font-weight:650;color:var(--acc);font-size:17px}
-tr.me td{color:#3ccf6a}tr[data-w]{cursor:pointer}tr[data-w]:active td{background:var(--pn2)}
+tr.me td{color:#3ccf6a}.alt{font-size:12px;color:var(--mut);font-weight:400;margin-top:2px;white-space:nowrap}.lg{display:flex;align-items:center;gap:6px;font-size:13px}.lg i{display:inline-block;width:22px;height:6px;border-radius:3px;margin-left:6px}tr[data-w]{cursor:pointer}tr[data-w]:active td{background:var(--pn2)}
 .plist{list-style:none;margin:0;padding:0}
 .plist li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}
 .plist .t{flex:1}.plist .t div:last-child{font-size:13px;color:var(--mut)}
@@ -172,7 +172,7 @@ const SOURCES = {
   sat:  {name:'Esri palydovinis', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', max:19, attr:'© Esri, Maxar, Earthstar Geographics'},
   custom:{name:'Savas šablonas (URL)', url:'', max:20, attr:''}
 };
-const S = {pp100:65, unit:'m', azRef:'grid', decl:0, digits:5, base:'osm', custom:'', baseOn:true, tacOn:true, tacAlpha:.85, gridOn:true, autocache:true};
+const S = {pp100:65, unit:'m', azRef:'grid', decl:0, digits:5, base:'osm', custom:'', baseOn:true, tacOn:true, tacAlpha:.85, gridOn:true, autocache:true, demOn:true};
 let points = [], route = [], ctrl = [], view = {X:.5696, Y:.3225, z:7};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let alts=[], routeId=null, routeName='';
@@ -275,6 +275,37 @@ function drawTiles(){
   }
 }
 
+/* ---------- Reljefas (aukščiai): AWS Terrain Tiles, Terrarium formatas ---------- */
+const DEMZ=13, dem=new Map(), demUrl=(x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${DEMZ}/${x}/${y}.png`;
+let demT=null; const demChanged=()=>{ clearTimeout(demT); demT=setTimeout(()=>{ profCache.clear(); renderList(); render(); if(!card.hidden) showCard(); },150); };
+function demTile(x,y){
+  const k=x+'/'+y; let t=dem.get(k); if(t){ dem.delete(k); dem.set(k,t); return t.d; } if(!S.demOn) return null;
+  t={d:null}; dem.set(k,t);
+  fetchTile(demUrl(x,y),true).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(bm=>{ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(bm,0,0); t.d=g.getImageData(0,0,256,256).data; demChanged(); })
+    .catch(()=>{ setTimeout(()=>dem.delete(k),30000); });
+  if(dem.size>48) dem.delete(dem.keys().next().value);
+  return null;
+}
+// Aukštis virš jūros lygio (m) arba null, jei duomenys dar neparsiųsti
+function elev(p){
+  if(!S.demOn||!p) return null; const n=2**DEMZ, [X,Y]=G.merc(p.lat,p.lon), px=X*n*256-.5, py=Y*n*256-.5, x0=Math.floor(px), y0=Math.floor(py), fx=px-x0, fy=py-y0;
+  const v=(x,y)=>{ const tx=Math.floor(x/256), ty=Math.floor(y/256), d=demTile(tx,ty); if(!d) return NaN; const i=((y-ty*256)*256+(x-tx*256))*4; return d[i]*256+d[i+1]+d[i+2]/256-32768; };
+  const r=(v(x0,y0)*(1-fx)+v(x0+1,y0)*fx)*(1-fy)+(v(x0,y0+1)*(1-fx)+v(x0+1,y0+1)*fx)*fy; return isFinite(r)?r:null;
+}
+const fAlt=e=>e==null?'':`${Math.round(e)} m`;
+// Atkarpos profilis: išlyginti aukščiai kas ~25 m, pakilimas ir nusileidimas
+const profCache=new Map();
+function profile(a,b){
+  if(!S.demOn) return null; const key=[a.lat,a.lon,b.lat,b.lon].join(','); if(profCache.has(key)) return profCache.get(key);
+  const d=distM(a,b); if(d>20000){ profCache.set(key,null); return null; } const n=Math.max(2,Math.min(120,Math.ceil(d/25))), raw=[];
+  for(let k=0;k<=n;k++){ const t=k/n, e=elev({lat:a.lat+(b.lat-a.lat)*t, lon:a.lon+(b.lon-a.lon)*t}); if(e==null) return null; raw.push(e); }
+  const e=raw.map((_,k)=>{ let s=0,c=0; for(let j=Math.max(0,k-2);j<=Math.min(n,k+2);j++){ s+=raw[j]; c++; } return s/c; });
+  let up=0, dn=0; for(let k=1;k<=n;k++){ const dh=e[k]-e[k-1]; if(dh>0) up+=dh; else dn-=dh; }
+  const pr={e, n, seg:d/n, up, dn}; profCache.set(key,pr); if(profCache.size>400) profCache.delete(profCache.keys().next().value); return pr;
+}
+// Ta pati oranžinė: į kalną tamsėja, nuo kalno šviesėja. Šaknies skalė – kad matytųsi ir švelnūs Lietuvos šlaitai (≥10 % – kraštutinis tonas)
+const slopeCol=g=>{ const t=Math.sign(g)*Math.sqrt(Math.min(1,Math.abs(g)/.10)); return `hsl(20,100%,${(58-t*26).toFixed(1)}%)`; };
+
 /* ---------- MGRS tinklelis ---------- */
 function drawGrid(){
   const z=workZone(), m=mpp(); let sp=[100,1000,10000,100000].find(s=>s/m>=70)||100000;
@@ -310,8 +341,11 @@ function draw(){
     if(Math.hypot(x2-x1,y2-y1)>90){ const l=leg(A,B); halo(`${fAz(l.az)} · ${fD(l.d)}`,(x1+x2)/2,(y1+y2)/2+14,'#86198f'); } });
   if(route.length){
     const ps=route.map(toScr);
-    cx.lineJoin='round'; cx.lineWidth=7; cx.strokeStyle='rgba(0,0,0,.55)'; cx.beginPath(); ps.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y)); cx.stroke();
-    cx.lineWidth=3.5; cx.strokeStyle='#ff6a2b'; cx.stroke();
+    cx.lineJoin='round'; cx.lineCap='butt'; cx.lineWidth=8; cx.strokeStyle='rgba(0,0,0,.55)'; cx.beginPath(); ps.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y)); cx.stroke();
+    cx.lineWidth=4.5;
+    for(let i=1;i<ps.length;i++){ const [x1,y1]=ps[i-1],[x2,y2]=ps[i], pr=profile(route[i-1],route[i]);
+      if(!pr){ cx.strokeStyle='#ff6a2b'; cx.beginPath(); cx.moveTo(x1,y1); cx.lineTo(x2,y2); cx.stroke(); continue; }
+      for(let k=0;k<pr.n;k++){ const g=(pr.e[k+1]-pr.e[k])/pr.seg; cx.strokeStyle=slopeCol(g); cx.beginPath(); cx.moveTo(x1+(x2-x1)*k/pr.n,y1+(y2-y1)*k/pr.n); cx.lineTo(x1+(x2-x1)*(k+1)/pr.n+(k+1<pr.n?(x2-x1)/pr.n*.15:0),y1+(y2-y1)*(k+1)/pr.n+(k+1<pr.n?(y2-y1)/pr.n*.15:0)); cx.stroke(); } }
     for(let i=1;i<ps.length;i++){ const [x1,y1]=ps[i-1],[x2,y2]=ps[i]; if(Math.hypot(x2-x1,y2-y1)<90) continue; const l=leg(route[i-1],route[i]); halo(`${fAz(l.az)} · ${fD(l.d)}`,(x1+x2)/2,(y1+y2)/2-12,'#b33a00'); }
     ps.forEach(([x,y],i)=>{ const w=route[i], on=sel&&sel.t==='w'&&sel.i===i, last=i===ps.length-1&&i>0;
       if(i===0){ cx.beginPath(); cx.arc(x,y,15,0,7); cx.fillStyle=on?'#fff':'#2563eb'; cx.fill(); cx.lineWidth=3; cx.strokeStyle='#fff'; cx.stroke(); cx.font='800 14px system-ui,sans-serif'; cx.fillStyle=on?'#2563eb':'#fff'; cx.fillText('S',x,y+.5); if(w.name) halo(w.name,x,y+26,'#1e3a8a'); return; }
@@ -337,7 +371,7 @@ function readout(){
   const from = gps ? ['Nuo tavęs',gps] : route.length ? [`Nuo ${wn(route.length-1)}`,route[route.length-1]] : null;
   if(from){ const l=leg(from[1],c); $('#roS').textContent=`${from[0]}: ${fAz(l.az)} · ${fD(l.d)}`; } else $('#roS').textContent=`Tinklelis ${G.toUTM(c.lat,c.lon).zone} zona · mastelis ~${Math.round(mpp()*100)/100} m/px`;
 }
-function placeAttr(){ const a=$('#attr'); a.textContent=S.baseOn?(src().attr||''):''; a.hidden=!a.textContent; a.style.bottom=($('#sheet').offsetHeight+6)+'px'; }
+function placeAttr(){ const a=$('#attr'); a.textContent=[S.baseOn?(src().attr||''):'', S.demOn?'Aukščiai: Mapzen/AWS Terrain Tiles':''].filter(Boolean).join(' · '); a.hidden=!a.textContent; a.style.bottom=($('#sheet').offsetHeight+6)+'px'; }
 
 /* ---------- Gestai ---------- */
 function gestures(el,h){
@@ -396,7 +430,7 @@ function showCard(){
     if(i){ const l=leg(route[i-1],p); extra=`<div class="sm">Nuo ${esc(wn(i-1))}: az. ${fAz(l.az)} · atgal ${fAz(l.back)} · ${fD(l.d)}</div>`; }
     btns='<button data-a="ren">Pervadinti</button>'+(isEnd(i)?'':`<button data-a="key">${p.key?'→ Tarpinis':'→ Maršruto taškas'}</button>`)+(gps?'<button data-a="goto">Eiti čia</button>':'')+'<button data-a="center">Centruoti</button><button data-a="del">Ištrinti</button>'; }
   if(gps){ const l=leg(gps,p); extra+=`<div class="sm">Nuo tavęs: az. ${fAz(l.az)} · ${fD(l.d)}</div>`; }
-  card.innerHTML=`<h3>${title}</h3><div class="big">${mgrs(p)}</div><div class="sm">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}</div>${extra}<div class="row">${btns}<button data-a="close">✕</button></div>`;
+  const ea=elev(p); card.innerHTML=`<h3>${title}</h3><div class="big">${mgrs(p)}</div><div class="sm">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}${ea!=null?` · aukštis ~${fAlt(ea)}`:''}</div>${extra}<div class="row">${btns}<button data-a="close">✕</button></div>`;
   card.hidden=false;
 }
 card.addEventListener('click',e=>{ const a=e.target.dataset.a; if(!a) return;
@@ -449,10 +483,12 @@ function renderList(){
   let h=`<div class="row" style="margin-top:6px">${routeName?`<span class="note" style="flex:1 1 100%">Atidarytas: <b style="color:var(--ink)">${esc(routeName)}</b></span>`:''}<button data-r="rsave" ${route.length?'':'disabled'}>Išsaugoti maršrutą</button><button data-r="ropen">Mano maršrutai</button></div>`;
   if(route.length<2) h+=`<div class="empty">Įjunk „Maršrutas“ ir bakstelėk žemėlapyje – kiekvienas bakstelėjimas prideda tarpinį tašką. Taškus galima tempti.${route.length?' Pradžia pažymėta.':''}</div>`;
   else {
-    let tot=0, rows=''; h+='';
-    for(let i=1;i<route.length;i++){ const l=leg(route[i-1],route[i]); tot+=l.d; rows+=`<tr data-w="${i}"><td>${esc(wn(i-1))} → ${esc(wn(i))}</td><td class="az">${fAz(l.az)}</td><td>${fAz(l.back)}</td><td>${fD(l.d)}</td><td>${fD(tot)}</td></tr>`; }
+    let tot=0, rows='', tu=0, td=0, dmiss=false; h+='';
+    for(let i=1;i<route.length;i++){ const l=leg(route[i-1],route[i]); tot+=l.d; const pr=profile(route[i-1],route[i]), ea=elev(route[i]); if(pr){ tu+=pr.up; td+=pr.dn; } else dmiss=true;
+      rows+=`<tr data-w="${i}"><td>${esc(wn(i-1))} → ${esc(wn(i))}${pr||ea!=null?`<div class="alt">${pr?`↗${Math.round(pr.up)} ↘${Math.round(pr.dn)}`:''}${ea!=null?`${pr?' · ':''}${fAlt(ea)}`:''}</div>`:''}</td><td class="az">${fAz(l.az)}</td><td>${fAz(l.back)}</td><td>${fD(l.d)}</td><td>${fD(tot)}</td></tr>`; }
     let me=''; if(gps){ tgt=Math.min(tgt,route.length-1); const l=leg(gps,route[tgt]); me=`<tr class="me"><td>Tu → ${wn(tgt)}</td><td class="az" style="color:#3ccf6a">${fAz(l.az)}</td><td>${fAz(l.back)}</td><td>${fD(l.d)}</td><td></td></tr>`; }
     h+=`<div class="sum"><span>Iš viso <strong>${fD(tot)}</strong>${S.unit==='pp'?` (${Math.round(tot)} m)`:` (${Math.round(toPP(tot))} ž.p.)`}</span><span>Azimutas: ${refName()}</span></div>
+    ${S.demOn&&!dmiss?`<div class="sum" style="padding-top:0"><span>Pakilimas <strong>+${Math.round(tu)} m</strong> · nusileidimas <strong>−${Math.round(td)} m</strong>${elev(route[0])!=null?` · S: ${fAlt(elev(route[0]))}`:''}</span><span class="lg"><i style="background:${slopeCol(.12)}"></i>į kalną <i style="background:${slopeCol(-.12)}"></i>nuo kalno</span></div>`:''}
     <div class="scroll"><table><thead><tr><th>Atkarpa</th><th>Azimutas</th><th>Atgal</th><th>Atstumas</th><th>Suma</th></tr></thead><tbody>${me}${rows}</tbody></table></div>`;
   }
   if(alts.length){ h+=`<div class="sum" style="margin-top:6px"><span style="color:#e879f9">Alternatyvos (laikinos)</span></div><div class="scroll"><table><tbody>${alts.map(a=>{ const A=refLL(a.a),B=refLL(a.b); if(!A||!B) return `<tr><td>${esc(refLbl(a.a))} → ${esc(refLbl(a.b))}</td><td colspan="3" class="note">laukiama GPS</td><td><button data-x="${a.id}" aria-label="Ištrinti">✕</button></td></tr>`; const l=leg(A,B);
@@ -460,7 +496,7 @@ function renderList(){
   h+=`<div class="row"><button data-r="alt">+ Alternatyva</button>${alts.length?'<button data-r="altclr">Išvalyti alternatyvas</button>':''}</div>`;
   h+=`<div class="row"><button data-r="undo" ${route.length?'':'disabled'}>Atšaukti paskutinį</button><button data-r="rev" ${route.length>1?'':'disabled'}>Apversti</button><button data-r="clr" ${route.length?'':'disabled'}>Išvalyti</button></div>`;
   $('#tabRoute').innerHTML=h;
-  $('#tabPts').innerHTML = points.length ? `<ul class="plist">${points.map((p,i)=>`<li><div class="t"><div><b>${esc(p.name)}</b></div><div>${mgrs(p)}</div></div><button data-p="ren" data-i="${i}" aria-label="Pervadinti">✎</button><button data-p="go" data-i="${i}" aria-label="Rodyti">Rodyti</button><button data-p="rt" data-i="${i}" aria-label="Į maršrutą">+M</button><button data-p="del" data-i="${i}" aria-label="Ištrinti">✕</button></li>`).join('')}</ul>` : '<div class="empty">Taškų dar nėra. Spausk „+ Taškas“ – įvesk MGRS arba azimutą ir atstumą.</div>';
+  $('#tabPts').innerHTML = points.length ? `<ul class="plist">${points.map((p,i)=>`<li><div class="t"><div><b>${esc(p.name)}</b>${elev(p)!=null?` <span class="alt" style="display:inline">· ${fAlt(elev(p))}</span>`:''}</div><div>${mgrs(p)}</div></div><button data-p="ren" data-i="${i}" aria-label="Pervadinti">✎</button><button data-p="go" data-i="${i}" aria-label="Rodyti">Rodyti</button><button data-p="rt" data-i="${i}" aria-label="Į maršrutą">+M</button><button data-p="del" data-i="${i}" aria-label="Ištrinti">✕</button></li>`).join('')}</ul>` : '<div class="empty">Taškų dar nėra. Spausk „+ Taškas“ – įvesk MGRS arba azimutą ir atstumą.</div>';
   placeAttr();
 }
 $('#tabRoute').addEventListener('click',e=>{ const x=e.target.dataset.x; if(x){ alts=alts.filter(a=>a.id!==x); return changed(); }
@@ -641,7 +677,8 @@ function dlgSet(){
    <div class="note" id="sGma"></div></div>
   <div class="f"><label for="sDg">MGRS tikslumas</label><select id="sDg"><option value="5">10 skaitmenų (1 m)</option><option value="4">8 skaitmenys (10 m)</option><option value="3">6 skaitmenys (100 m)</option></select></div>
   <div class="f"><label>Duomenys</label><div class="row" style="margin-top:0"><button id="sEx">Eksportuoti</button><label style="flex:1;display:grid;place-items:center;min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--pn2)">Importuoti<input type="file" id="sIm" accept=".json,application/json" hidden></label><button id="sClr">Išvalyti viską</button></div>
-   <div class="note">Eksportuojami taškai, maršrutas, pririšimo taškai ir nustatymai (be nuotraukos).</div></div>`, b=>{
+   <div class="note">Eksportuojami taškai, maršrutas, pririšimo taškai ir nustatymai (be nuotraukos).</div></div>
+  <div class="note" style="margin-top:14px"><a href="privacy.html" style="color:var(--acc)">Privatumo politika</a> · duomenys saugomi tik šiame įrenginyje</div>`, b=>{
     $('#sAz').value=S.azRef; $('#sDg').value=S.digits;
     const gma=()=>{ $('#sDw').hidden=S.azRef!=='mag'; $('#sGma').textContent=`Konvergencija čia: ${g.toFixed(2)}°. Magnetinis az. = tinklelio az. ${(g-S.decl)>=0?'+':'−'} ${Math.abs(g-S.decl).toFixed(1)}°`; };
     gma();
@@ -666,6 +703,7 @@ function dlgLayers(){
   <div class="f"><label for="lA">Taktinio neskaidrumas: <b id="lAv">${Math.round(S.tacAlpha*100)}%</b></label><input id="lA" type="range" min="10" max="100" value="${Math.round(S.tacAlpha*100)}"></div>
   <div class="row" style="margin-top:0"><button id="lLib">Mano žemėlapiai</button></div>
   <label class="chk"><input type="checkbox" id="lG" ${S.gridOn?'checked':''}> MGRS tinklelis</label>
+  <label class="chk"><input type="checkbox" id="lD" ${S.demOn?'checked':''}> Aukščiai ir šlaitų spalvinimas <span class="note">(reljefo duomenys, ~30 m tikslumu)</span></label>
   <div class="f"><label>Offline (be ryšio)</label>
    <label class="chk"><input type="checkbox" id="lAc" ${S.autocache?'checked':''}> Įsiminti peržiūrėtas plyteles</label>
    <div class="f2"><select id="lZ"><option value="2">Dabartinis +2 lygiai</option><option value="3" selected>Dabartinis +3 lygiai</option><option value="4">Dabartinis +4 lygiai</option></select><button id="lDl">Atsisiųsti matomą</button></div>
@@ -683,6 +721,7 @@ function dlgLayers(){
     $('#lT').onchange=e=>{ S.tacOn=e.target.checked; syncBtns(); render(); save(); };
     $('#lA').oninput=e=>{ S.tacAlpha=e.target.value/100; $('#lAv').textContent=e.target.value+'%'; render(); save(); };
     $('#lLib').onclick=()=>{ closeDlg(); dlgLib(); };
+    $('#lD').onchange=e=>{ S.demOn=e.target.checked; profCache.clear(); changed(); placeAttr(); if(!card.hidden) showCard(); };
     $('#lG').onchange=e=>{ S.gridOn=e.target.checked; render(); save(); };
     $('#lAc').onchange=e=>{ S.autocache=e.target.checked; save(); };
     $('#lZ').onchange=showCnt;
@@ -690,8 +729,9 @@ function dlgLayers(){
       if(S.base==='osm'||S.base==='topo') return toast('OpenStreetMap ir OpenTopoMap taisyklės draudžia masinį atsisiuntimą. Rinkis Esri palydovinį arba savą šaltinį; peržiūrėtos plytelės vis tiek įsimenamos.',7000);
       const c=cnt(); if(c.n>4000) return toast(`Per daug (${c.n}). Priartink arba mažink lygius – riba 4000.`);
       const list=[]; for(let z=c.z0;z<=c.z1;z++){ const v=visTiles(z); for(let y=v.y0;y<=v.y1;y++) for(let x=v.x0;x<=v.x1;x++) list.push(tUrl(so.url,z,((x%v.n)+v.n)%v.n,y)); }
-      let done=0, bad=0; $('#lDl').disabled=true;
-      const worker=async()=>{ while(list.length){ const u=list.pop(); try{ await fetchTile(u,true); }catch(_){ bad++; } done++; const pb=$('#lPb'); if(pb){ pb.style.width=(100*done/c.n)+'%'; $('#lN').textContent=`${done} / ${c.n}${bad?` · nepavyko ${bad}`:''}`; } } };
+      if(S.demOn){ const v=visTiles(DEMZ); for(let y=v.y0;y<=v.y1;y++) for(let x=v.x0;x<=v.x1;x++) list.push(demUrl(((x%v.n)+v.n)%v.n,y)); }
+      const total=list.length; let done=0, bad=0; $('#lDl').disabled=true;
+      const worker=async()=>{ while(list.length){ const u=list.pop(); try{ await fetchTile(u,true); }catch(_){ bad++; } done++; const pb=$('#lPb'); if(pb){ pb.style.width=(100*done/total)+'%'; $('#lN').textContent=`${done} / ${total}${bad?` · nepavyko ${bad}`:''}`; } } };
       await Promise.all([1,2,3,4].map(worker)); if($('#lDl')) $('#lDl').disabled=false; await est(); if($('#lN')) $('#lN').textContent=`Baigta: ${done-bad} plytelių išsaugota${bad?`, ${bad} nepavyko (šaltinis gali neleisti CORS)`:''}. ${$('#lN').dataset.u||''}`; };
     $('#lClr').onclick=async()=>{ try{ await caches.delete('taknav-tiles'); cacheP=null; await est(); $('#lN').textContent='Offline plytelės ištrintos. '+($('#lN').dataset.u||''); }catch(_){ } };
   });

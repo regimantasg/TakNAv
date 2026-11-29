@@ -34,6 +34,7 @@ Galima tiesiog atidaryti `index.html`. Tokiu atveju OpenStreetMap ir OpenTopoMap
    - **Palaikius** pirštą ant bet kurio taško – pervadinimas (ten pat ir ištrynimas). Bakstelėjus eilutę lentelėje – taško kortelė su „Ištrinti“.
    - **+ Alternatyva** – laikina tiesi atkarpa tarp S, F, maršruto taškų, išsaugotų taškų ar tavo vietos (violetinė punktyrinė).
    - **Išsaugoti maršrutą** – su pavadinimu ir datos štampu; **Mano maršrutai** – atidaryti, ištrinti, ⇩ eksportuoti į failą, įkelti failą.
+   - **Aukščiai**: prie taškų ir maršruto atkarpų rodomas aukštis, pakilimas ↗ ir nusileidimas ↘; maršruto linija tamsėja į kalną ir šviesėja nuo kalno (Sluoksniai → Aukščiai ir šlaitų spalvinimas). Duomenys – Mapzen/AWS Terrain Tiles, ~30 m tikslumu.
 4. **GPS** (žalias taškas): rodyklė rodo judėjimo kryptį (stovint – pagal kompasą). Viršuje – azimutas ir atstumas iki kito maršruto taško; priėjus taškas pasikeičia automatiškai.
 5. Jungiklis **m / ž.p.** perskaičiuoja atstumus; žingsnių porų skaičius 100 m – Nustatymuose.
 6. Nustatymuose pasirink azimuto atskaitą: tinklelio (transportyras), magnetinis (įvesk deklinaciją iš žemėlapio paraštės) ar tikrasis.
