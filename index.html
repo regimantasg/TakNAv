@@ -30,8 +30,9 @@ input,select{background:#141a12;border:1px solid var(--ln);border-radius:10px;mi
 input[type=range]{padding:0;accent-color:var(--acc)}input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--acc)}
 #map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;background:#d9ddd0}
 header{position:fixed;top:0;left:0;right:0;padding:calc(var(--st) + 6px) 8px 6px;display:flex;gap:8px;align-items:center;background:rgba(27,35,24,.92);backdrop-filter:blur(6px);z-index:5}
-#ro{flex:1;text-align:center;line-height:1.15}
-#roM{font-size:20px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
+#ro{flex:1;text-align:center;line-height:1.15;overflow:hidden}
+#roM{font-size:20px;font-weight:650;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:400px){#roM{font-size:17px;letter-spacing:0}}
 #roS{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header button,#bMed{width:44px;padding:0;display:grid;place-items:center}
 #bMed{min-height:44px;border-radius:10px;border:1px solid #7a2a2a;background:#3a1f1c;color:#ffb4a8}
@@ -42,8 +43,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #fab button.on{background:var(--pt);color:#00131f;border-color:var(--pt)}
 #bGps.on{background:#22c55e!important;border-color:#22c55e!important;color:#032b10!important}#bGps.half{border-color:#22c55e;color:#22c55e}
 #attr{position:fixed;left:6px;font-size:11px;color:#333;background:rgba(255,255,255,.7);padding:1px 5px;border-radius:4px;z-index:2;pointer-events:none}
-#card{position:fixed;left:8px;right:8px;top:calc(var(--st) + 66px);margin:auto;max-width:460px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-#pickBar{position:fixed;left:8px;right:8px;top:calc(var(--st) + 66px);margin:auto;max-width:460px;background:var(--pn);border:2px solid var(--acc);border-radius:14px;padding:12px 14px;z-index:6;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#card{position:fixed;left:8px;right:64px;top:calc(var(--st) + 66px);margin:auto;max-width:460px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#pickBar{position:fixed;left:8px;right:64px;top:calc(var(--st) + 66px);margin:auto;max-width:460px;background:var(--pn);border:2px solid var(--acc);border-radius:14px;padding:12px 14px;z-index:6;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .seg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.seg4 button{font-size:14px;padding:0 2px}
 @media(max-width:380px){.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #card h3{margin:0 0 2px;font-size:15px;color:var(--mut);font-weight:500}
@@ -93,10 +94,19 @@ tr.me td{color:#3ccf6a}.alt{font-size:12px;color:var(--mut);font-weight:400;marg
 .prev{background:#141a12;border-radius:10px;padding:10px 12px;font-size:17px;font-weight:600;min-height:44px}
 #geo{position:fixed;inset:0;background:#10150e;z-index:10;display:flex;flex-direction:column}
 #fab #bAlarm{background:#b4161b;border-color:#e2333a;color:#fff}
+#fab #bDisc{background:#5c4a0a;border-color:#eab308;color:#fde68a}
+#fab #bRv{background:#14532d;border-color:#22c55e;color:#bbf7d0}
+#menu{position:fixed;right:64px;z-index:9;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:6px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#menu button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;min-height:48px;font-size:16px}
+#menu button:hover,#menu button:focus-visible{background:var(--pn2)}
+#menu small{color:var(--mut)}
+.grp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
+.grp button{min-height:52px;text-align:left;padding:6px 12px;line-height:1.25;font-size:15px}
+.grp button small{display:block;color:var(--mut);font-size:12px}
 #al{position:fixed;inset:0;background:var(--bg);z-index:11;display:flex;flex-direction:column}
-#alH{display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 6px) 8px 6px;background:#5c0f12}
-#alH h2{flex:1;margin:0;font-size:19px}
-#alH button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+#alH,#dcH{display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 6px) 8px 6px;background:#5c0f12}
+#alH h2,#dcH h2{flex:1;margin:0;font-size:19px}
+#alH button,#dcH button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
 #alB{flex:1;overflow:auto;padding:14px 14px calc(var(--sb) + 20px);max-width:560px;width:100%;margin:0 auto}
 .alcur{background:var(--pn);border:2px solid #e2333a;border-radius:16px;padding:16px;text-align:center}
 .alcur .who{font-size:28px;font-weight:700;line-height:1.15;margin:4px 0}
@@ -118,6 +128,13 @@ a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radi
 .alist li{gap:5px}
 .alist .t div:last-child{white-space:nowrap}
 .alinfo{font-size:13px;color:var(--mut);margin-top:14px}
+.dcard{display:block;width:100%;text-align:left;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:10px;min-height:auto}
+.dcard b{font-size:20px;display:block}.dcard small{color:var(--mut);font-size:14px}
+.dshow{background:#fff;color:#111;border-radius:16px;padding:18px;text-align:center}
+.dshow h3{margin:0;font-size:28px;line-height:1.1}.dshow .dn{color:#444;margin:6px 0 12px;font-size:15px}
+.dshow .dc{font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;margin-top:12px;word-break:break-all}
+.dshow img{max-width:100%;max-height:50vh;border-radius:8px}
+.dsec{font-size:15px;color:var(--mut);font-weight:600;margin:14px 2px 8px;display:flex;justify-content:space-between;gap:8px}.dsec small{font-weight:400}
 #geo[hidden]{display:none}
 #geoH{display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 6px) 8px 6px;background:var(--pn)}
 #geoH h2{flex:1;margin:0;font-size:17px}
@@ -147,6 +164,8 @@ a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radi
 
 <div id="fab">
   <button id="bAlarm" aria-label="Aliarmas – skambinimo grandinė"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M2 4l2 2M22 4l-2 2"/></svg></button>
+  <button id="bRv" aria-label="Susirinkimo vieta"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/><circle cx="5" cy="21" r="1"/></svg></button>
+  <button id="bDisc" aria-label="Nuolaidos"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="15" r="7"/><path d="M14.5 12.6a3 3 0 1 0 0 4.8M8.5 14h5M8.5 16h5"/><path d="M8 2.5v3M12 1.5v3M16 2.5v3"/></svg></button>
   <button id="bZi" aria-label="Priartinti">+</button>
   <button id="bZo" aria-label="Atitolinti">−</button>
   <button id="bGps" aria-label="Mano vieta"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -154,6 +173,7 @@ a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radi
 </div>
 <div id="attr"></div>
 <div id="card" hidden></div>
+<div id="menu" hidden></div>
 <div id="pickBar" hidden><div id="pickT"></div><div class="row"><button id="pickHere" class="pri">Čia (kryžiukas)</button><button id="pickNo">Atšaukti</button></div></div>
 
 <section id="sheet">
@@ -191,6 +211,11 @@ a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radi
   <div id="alB"></div>
 </div>
 
+<div id="dc" hidden style="position:fixed;inset:0;background:var(--bg);z-index:11;display:flex;flex-direction:column">
+  <div id="dcH" style="background:#4a3b08"><h2 id="dcT">Nuolaidos</h2><button id="dcAdd">+ Nauja</button><button id="dcX" aria-label="Uždaryti">✕</button></div>
+  <div id="dcB" style="flex:1;overflow:auto;padding:14px 14px calc(var(--sb) + 20px);max-width:560px;width:100%;margin:0 auto"></div>
+</div>
+
 <div id="dlg" hidden><div id="dlgW"><h2><span id="dlgT"></span><button id="dlgX" aria-label="Uždaryti">✕</button></h2><div id="dlgB"></div></div></div>
 <div id="toast" hidden></div>
 
@@ -199,7 +224,7 @@ a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radi
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const G = GEO, D = G.D, VERSION='2026-12-01 · v15';
+const G = GEO, D = G.D, VERSION='2026-12-01 · v18';
 
 /* ---------- Būsena ---------- */
 const SOURCES = {
@@ -391,6 +416,10 @@ function draw(){
       const lb=wn(i); if(lb.length<=3){ cx.font=`700 ${w.key?11:10}px system-ui,sans-serif`; cx.fillStyle='#1b0d04'; cx.fillText(lb,x,y+.5); } else halo(lb,x,y-r-10,'#b33a00'); });
   }
   points.forEach((p,i)=>{ const [x,y]=toScr(p); cx.save(); cx.translate(x,y); cx.rotate(Math.PI/4); cx.fillStyle=sel&&sel.t==='p'&&sel.i===i?'#fff':'#26b8ff'; cx.fillRect(-8,-8,16,16); cx.lineWidth=2; cx.strokeStyle='#00131f'; cx.strokeRect(-8,-8,16,16); cx.restore(); halo(p.name,x,y+20,'#00405f'); });
+  for(const g of ['sk','bu']){ const rv=AL.groups[g].rv; if(!rv) continue; const [x,y]=toScr(rv), on=sel&&sel.t==='rv'&&sel.g===g;
+    cx.beginPath(); cx.arc(x,y,5,0,7); cx.fillStyle='#052e16'; cx.fill(); cx.lineWidth=3; cx.strokeStyle='#052e16'; cx.beginPath(); cx.moveTo(x,y); cx.lineTo(x,y-34); cx.stroke();
+    cx.beginPath(); cx.moveTo(x+1.5,y-34); cx.lineTo(x+30,y-34); cx.lineTo(x+24,y-26); cx.lineTo(x+30,y-18); cx.lineTo(x+1.5,y-18); cx.closePath(); cx.fillStyle=on?'#fff':(g==='sk'?'#22c55e':'#86efac'); cx.fill(); cx.lineWidth=1.5; cx.strokeStyle='#052e16'; cx.stroke();
+    cx.font='800 10px system-ui,sans-serif'; cx.fillStyle='#052e16'; cx.textAlign='center'; cx.fillText(g==='sk'?'SV·S':'SV·B',x+14,y-25.5); halo(rv.name||(g==='sk'?'Skyriaus SV':'Būrio SV'),x,y+16,'#14532d'); }
   if(pin){ const [x,y]=toScr(pin); cx.beginPath(); cx.arc(x,y,7,0,7); cx.fillStyle='#fff'; cx.fill(); cx.lineWidth=3; cx.strokeStyle='#e0213a'; cx.stroke(); }
   if(gps){ const [x,y]=toScr(gps), r=gps.acc/mpp();
     if(r>14){ cx.beginPath(); cx.arc(x,y,r,0,7); cx.fillStyle='rgba(34,197,94,.14)'; cx.fill(); cx.lineWidth=1; cx.strokeStyle='rgba(22,130,60,.55)'; cx.stroke(); }
@@ -431,6 +460,7 @@ function gestures(el,h){
 function hit(x,y){
   for(let i=route.length-1;i>=0;i--){ const [a,b]=toScr(route[i]); if(Math.hypot(a-x,b-y)<24) return {t:'w',i}; }
   for(let i=points.length-1;i>=0;i--){ const [a,b]=toScr(points[i]); if(Math.hypot(a-x,b-y)<24) return {t:'p',i}; }
+  for(const g of ['sk','bu']){ const rv=AL.groups[g].rv; if(rv){ const [a,b]=toScr(rv); if(Math.hypot(a-x,b-y-14)<26) return {t:'rv',g}; } }
   return null;
 }
 let dragI=-1;
@@ -461,6 +491,7 @@ const card=$('#card'); function hideCard(){ card.hidden=true; sel=null; pin=null
 function showCard(){
   let p, title, extra='', btns='';
   if(pin){ p=pin; title='Pažymėta vieta'; btns='<button data-a="save">Išsaugoti tašką</button><button data-a="toroute">Į maršrutą</button>'; }
+  else if(sel.t==='rv'){ p=AL.groups[sel.g].rv; title=`Susirinkimo vieta · ${GN[sel.g]}${p.name?' · '+esc(p.name):''}`; btns='<button data-a="rvset">Keisti</button><button data-a="toroute">Į maršrutą</button><button data-a="center">Centruoti</button>'; }
   else if(sel.t==='p'){ p=points[sel.i]; title=`Taškas · ${esc(p.name)}`; btns='<button data-a="ren">Pervadinti</button><button data-a="toroute">Į maršrutą</button><button data-a="center">Centruoti</button><button data-a="del">Ištrinti</button>'; }
   else { const i=sel.i; p=route[i]; title= i===0?'Startas':isEnd(i)?'Finišas':p.key?'Maršruto taškas':'Tarpinis taškas'; title+=` · ${esc(wn(i))}`;
     if(i){ const l=leg(route[i-1],p); extra=`<div class="sm">Nuo ${esc(wn(i-1))}: az. ${fAz(l.az)} · atgal ${fAz(l.back)} · ${fD(l.d)}</div>`; }
@@ -470,7 +501,8 @@ function showCard(){
   card.hidden=false;
 }
 card.addEventListener('click',e=>{ const a=e.target.dataset.a; if(!a) return;
-  const p = pin || (sel.t==='p'?points[sel.i]:route[sel.i]);
+  const p = pin || (sel.t==='p'?points[sel.i]:sel.t==='rv'?AL.groups[sel.g].rv:route[sel.i]);
+  if(a==='rvset'){ const g=sel.g; hideCard(); return dlgRv(g); }
   if(a==='close') return hideCard();
   if(a==='center') return centerOn(p);
   if(a==='goto'){ tgt=sel.i; hideCard(); changed(); return toast(`Tikslas: ${wn(tgt)}`); }
@@ -667,8 +699,8 @@ function addPoint(name,ll,toRoute){
 }
 /* Taško vietos parinkimas žemėlapyje */
 let pick=null;
-function startPick(o){ pick=o; card.hidden=true; $('#pickBar').hidden=false; $('#pickT').textContent=`Bakstelėk žemėlapyje vietą taškui „${o.name}“ – arba nutaikyk kryžiuką ir spausk „Čia“.`; }
-function endPick(ll){ const o=pick; pick=null; $('#pickBar').hidden=true; if(ll) addPoint(o.name,ll,o.toRoute); }
+function startPick(o){ pick=o; card.hidden=true; $('#pickBar').hidden=false; $('#pickT').textContent=`Bakstelėk žemėlapyje vietą: „${o.name}“ – arba nutaikyk kryžiuką ir spausk „Čia“.`; }
+function endPick(ll){ const o=pick; pick=null; $('#pickBar').hidden=true; if(!ll) return; if(o.cb) o.cb(ll); else addPoint(o.name,ll,o.toRoute); }
 $('#pickHere').onclick=()=>endPick(toLL(W/2,H/2));
 $('#pickNo').onclick=()=>endPick(null);
 
@@ -733,6 +765,10 @@ function dlgSet(){
    <div class="note">Eksportuojami taškai, maršrutas, pririšimo taškai ir nustatymai (be nuotraukos).</div></div>
   <div class="f"><label>Programėlė</label><div class="row" style="margin-top:0;align-items:center"><span class="note" style="flex:1 1 100%">Versija: <b style="color:var(--ink);white-space:nowrap">${VERSION}</b></span><button id="sUpd">Atnaujinti programėlę</button></div>
    <div class="note">Atsisiunčia naujausią versiją. Tavo žemėlapiai, maršrutai ir taškai lieka.</div></div>
+  <div class="f"><label>Skyrius ir būrys</label>
+   <div class="grp"><button id="sGsk">Skyriaus kontaktai<small>${AL.groups.sk.list.length} šaul. · SV: ${AL.groups.sk.rv?'nustatyta':'nėra'}</small></button><button id="sGbu">Būrio kontaktai<small>${AL.groups.bu.list.length} šaul. · SV: ${AL.groups.bu.rv?'nustatyta':'nėra'}</small></button></div>
+   <div class="grp"><button id="sRsk">Skyriaus susirinkimo vieta<small>${AL.groups.sk.rv?esc(mgrs(AL.groups.sk.rv)):'nustatyti'}</small></button><button id="sRbu">Būrio susirinkimo vieta<small>${AL.groups.bu.rv?esc(mgrs(AL.groups.bu.rv)):'nustatyti'}</small></button></div>
+   <div class="note">🔒 Kontaktai ir susirinkimo vietos saugomi tik šiame telefone.</div></div>
   <div class="f"><label>Parama</label><div class="note" style="font-size:15px">TakNav nemokamas, be reklamų. Jei nori paremti kūrėją – kam negaila :)</div>
    <a href="https://revolut.me/regimavqeo" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:44px;margin-top:8px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);text-decoration:none;font-weight:600">Paremti per Revolut</a><div class="note" style="text-align:center;margin-top:4px">revolut.me/regimavqeo</div></div>
   <div class="note" style="margin-top:14px"><a href="privacy.html" style="color:var(--acc)">Privatumo politika</a> · duomenys saugomi tik šiame įrenginyje</div>`, b=>{
@@ -744,6 +780,8 @@ function dlgSet(){
     $('#sAz').onchange=e=>{ S.azRef=e.target.value; gma(); changed(); };
     $('#sDe').oninput=e=>{ S.decl=parseFloat(e.target.value)||0; gma(); changed(); };
     $('#sDg').onchange=e=>{ S.digits=+e.target.value; changed(); };
+    $('#sGsk').onclick=()=>{ closeDlg(); alOpen('sk','edit'); }; $('#sGbu').onclick=()=>{ closeDlg(); alOpen('bu','edit'); };
+    $('#sRsk').onclick=()=>dlgRv('sk'); $('#sRbu').onclick=()=>dlgRv('bu');
     $('#sUpd').onclick=async()=>{ if(!navigator.onLine) return toast('Reikia interneto ryšio'); toast('Atnaujinama…'); flush();
       try{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.startsWith('taknav-app')).map(k=>caches.delete(k))); }catch(_){}
       try{ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); }catch(_){}
@@ -950,63 +988,197 @@ async function buildWarp(interactive){
   tac={cv:oc,X0,Y0,X1:X0+ow/ppu,Y1:Y0+oh/ppu}; render(); return true;
 }
 
-/* ---------- Aliarmas: skambinimo grandinė (kontaktai saugomi TIK šiame telefone) ---------- */
-let AL={list:[], sms:'ALIARMAS. Skambink kitam pagal grandinę.', st:{}, cur:0, started:null}, alView='run';
+/* ---------- Skyrius ir būrys: aliarmo grandinės ir susirinkimo vietos (saugoma TIK šiame telefone) ---------- */
+const GN={sk:'Skyrius',bu:'Būrys'}, GNk={sk:'Skyriaus',bu:'Būrio'};
+const newGroup=()=>({list:[], rv:null, st:{}, cur:0, started:null});
+let AL={groups:{sk:newGroup(),bu:newGroup()}, sms:'ALIARMAS. Skambink kitam pagal grandinę.'}, alView='run', alG='sk';
 const alSave=()=>DB.set('alarm',AL);
+function alLoad(d){ if(!d) return; if(d.groups){ AL.groups.sk=Object.assign(newGroup(),d.groups.sk||{}); AL.groups.bu=Object.assign(newGroup(),d.groups.bu||{}); }
+  else if(d.list){ AL.groups.sk=Object.assign(newGroup(),{list:d.list,st:d.st||{},cur:d.cur||0,started:d.started||null}); } // senoji versija → skyrius
+  if(d.sms) AL.sms=d.sms; }
 const telHref=n=>'tel:'+String(n).replace(/[^\d+]/g,'');
 const smsHref=(n,b)=>{ const num=String(n).replace(/[^\d+]/g,''), ios=/iPad|iPhone|iPod/.test(navigator.userAgent); return `sms:${num}${ios?'&':'?'}body=${encodeURIComponent(b||'')}`; };
 const hm=t=>{ const d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
-function alOpen(){ $('#al').hidden=false; alView=AL.list.length?'run':'edit'; if(alView==='run'&&!AL.started){ AL.started=Date.now(); alSave(); } alRender(); }
-function alNextFrom(i){ for(let k=i;k<AL.list.length;k++){ const s=AL.st[AL.list[k].id]; if(!s||s.s!=='no') return k; } return -1; }
+// Iškrentantis meniu prie mygtuko
+function showMenu(anchor, items){ const m=$('#menu'), r=anchor.getBoundingClientRect(); m.innerHTML=items.map((it,i)=>`<button data-m="${i}">${esc(it.label)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join(''); m.style.top=r.top+'px'; m.hidden=false;
+  m.onclick=e=>{ const b=e.target.closest('[data-m]'); if(!b) return; m.hidden=true; items[+b.dataset.m].fn(); };
+  setTimeout(()=>document.addEventListener('pointerdown',function f(e){ if(!m.contains(e.target)){ m.hidden=true; } document.removeEventListener('pointerdown',f,true); },true),0); }
+function alOpen(g, view){ alG=g; const G_=AL.groups[g]; $('#al').hidden=false; alView=view||(G_.list.length?'run':'edit'); if(alView==='run'&&!G_.started){ G_.started=Date.now(); alSave(); } alRender(); }
+function alNextFrom(G_,i){ for(let k=i;k<G_.list.length;k++){ const s=G_.st[G_.list[k].id]; if(!s||s.s!=='no') return k; } return -1; }
 function alRender(){
-  const b=$('#alB'); $('#alEdit').textContent=alView==='run'?'Kontaktai':'← Aliarmas'; $('#alT').textContent=alView==='run'?'Aliarmas':'Grandinės kontaktai';
-  $('#alEdit').hidden=alView==='edit'&&!AL.list.length;
+  const b=$('#alB'), G_=AL.groups[alG];
+  $('#alEdit').textContent=alView==='run'?'Kontaktai':'← Aliarmas'; $('#alT').textContent=(alView==='run'?'Aliarmas · ':'Kontaktai · ')+GN[alG];
+  $('#alEdit').hidden=alView==='edit'&&!G_.list.length;
   if(alView==='edit'){
     const pick=('contacts' in navigator)&&('select' in navigator.contacts);
-    b.innerHTML=`<p class="note" style="font-size:15px">Surašyk šaulius ta tvarka, kuria turi jiems skambinti. Jei pirmas neatsiliepia, rodomas kitas.</p>
-     <ul class="alist">${AL.list.map((c,i)=>`<li><span class="n">${i+1}</span><div class="t"><div><b>${esc(c.name)}</b></div><div>${esc(c.phone)}</div></div>
-       <button data-x="up" data-i="${i}" aria-label="Aukštyn" ${i?'':'disabled'}>↑</button><button data-x="dn" data-i="${i}" aria-label="Žemyn" ${i<AL.list.length-1?'':'disabled'}>↓</button><button data-x="ed" data-i="${i}" aria-label="Taisyti">✎</button><button data-x="del" data-i="${i}" aria-label="Ištrinti">✕</button></li>`).join('')}</ul>
-     ${AL.list.length?'':'<div class="empty">Kontaktų dar nėra.</div>'}
+    b.innerHTML=`<div class="seg" style="margin-bottom:12px"><button data-g="sk" class="${alG==='sk'?'on':''}">Skyrius (${AL.groups.sk.list.length})</button><button data-g="bu" class="${alG==='bu'?'on':''}">Būrys (${AL.groups.bu.list.length})</button></div>
+     <p class="note" style="font-size:15px">${GNk[alG]} šaulius surašyk ta tvarka, kuria turi jiems skambinti. Jei pirmas neatsiliepia, rodomas kitas.</p>
+     <ul class="alist">${G_.list.map((c,i)=>`<li><span class="n">${i+1}</span><div class="t"><div><b>${esc(c.name)}</b></div><div>${esc(c.phone)}</div></div>
+       <button data-x="up" data-i="${i}" aria-label="Aukštyn" ${i?'':'disabled'}>↑</button><button data-x="dn" data-i="${i}" aria-label="Žemyn" ${i<G_.list.length-1?'':'disabled'}>↓</button><button data-x="ed" data-i="${i}" aria-label="Taisyti">✎</button><button data-x="del" data-i="${i}" aria-label="Ištrinti">✕</button></li>`).join('')}</ul>
+     ${G_.list.length?'':'<div class="empty">Kontaktų dar nėra.</div>'}
      <div class="f"><label for="acN">Vardas, pavardė</label><input id="acN" maxlength="40" autocomplete="off"></div>
      <div class="f"><label for="acP">Telefono numeris</label><input id="acP" type="tel" inputmode="tel" maxlength="20" placeholder="+370 6xx xxxxx" autocomplete="off"></div>
      <div class="err" id="acE"></div>
      <div class="row"><button id="acAdd" class="pri">+ Pridėti</button>${pick?'<button id="acPick">Iš telefono kontaktų</button>':''}</div>
-     <div class="f" style="margin-top:20px"><label for="acS">SMS tekstas (jei renkiesi SMS)</label><input id="acS" maxlength="160" value="${esc(AL.sms)}"></div>
-     <p class="alinfo">🔒 Vardai ir numeriai saugomi tik šiame telefone. Programėlė jų niekur nesiunčia, nėra jų ir eksporto failuose. Skambinant numeris perduodamas tik telefono skambinimo programai.</p>`;
+     <div class="f" style="margin-top:20px"><label>${GNk[alG]} susirinkimo vieta</label><div class="row" style="margin-top:0;align-items:center"><span style="flex:1 1 100%">${G_.rv?`<b>${esc(mgrs(G_.rv))}</b>${G_.rv.name?' · '+esc(G_.rv.name):''}`:'<span class="note">nenustatyta</span>'}</span><button id="acRv">${G_.rv?'Keisti':'Nustatyti'}</button></div></div>
+     <div class="f"><label for="acS">SMS tekstas (bendras)</label><input id="acS" maxlength="160" value="${esc(AL.sms)}"></div>
+     <p class="alinfo">🔒 Vardai, numeriai ir susirinkimo vietos saugomi tik šiame telefone. Programėlė jų niekur nesiunčia, nėra jų ir eksporto failuose. Skambinant numeris perduodamas tik telefono skambinimo programai.</p>`;
     return;
   }
-  if(!AL.list.length){ alView='edit'; return alRender(); }
-  const i=AL.cur; const all=AL.list.length, c=AL.list[i];
-  const answered=AL.list.find(x=>AL.st[x.id]&&AL.st[x.id].s==='yes');
+  if(!G_.list.length){ alView='edit'; return alRender(); }
+  const i=G_.cur, all=G_.list.length, c=G_.list[i], answered=G_.list.find(x=>G_.st[x.id]&&G_.st[x.id].s==='yes');
   let top;
-  if(i<0||!c){ top=answered?`<div class="alcur" style="border-color:#2f8a4b"><div class="who">Grandinė perduota ✓</div><div class="num">${esc(answered.name)} atsiliepė ${hm(AL.st[answered.id].t)}</div></div>`
+  if(i<0||!c){ top=answered?`<div class="alcur" style="border-color:#2f8a4b"><div class="who">Grandinė perduota ✓</div><div class="num">${esc(answered.name)} atsiliepė ${hm(G_.st[answered.id].t)}</div></div>`
       :`<div class="alcur"><div class="who">Niekas neatsiliepė</div><div class="num">Pranešk vadui ir bandyk iš naujo</div><div class="alres" style="grid-template-columns:1fr"><button id="alAgain" class="pri">Kartoti nuo pradžių</button></div></div>`; }
-  else top=`<div class="alcur"><div class="pos">Skambink · ${i+1} iš ${all}</div><div class="who">${esc(c.name)}</div><div class="num">${esc(c.phone)}</div>
-     <a class="call" href="${esc(telHref(c.phone))}">📞 Skambinti</a><a class="sms" href="${esc(smsHref(c.phone,AL.sms))}">SMS</a>
+  else top=`<div class="alcur"><div class="pos">${GN[alG]} · skambink ${i+1} iš ${all}</div><div class="who">${esc(c.name)}</div><div class="num">${esc(c.phone)}</div>
+     <a class="call" href="${esc(telHref(c.phone))}">📞 Skambinti</a><a class="sms" href="${esc(smsHref(c.phone,AL.sms+(G_.rv?` SV: ${mgrs(G_.rv)}`:'')))}">SMS${G_.rv?' (su susirinkimo vieta)':''}</a>
      <div class="alres"><button class="yes" id="alYes">Atsiliepė</button><button class="no" id="alNo">Neatsiliepė → kitas</button></div></div>`;
-  b.innerHTML=top+`<ul class="alist">${AL.list.map((x,k)=>{ const s=AL.st[x.id]; return `<li class="${k===i?'on':''}" data-k="${k}"><span class="n">${k+1}</span><div class="t"><div><b>${esc(x.name)}</b></div><div>${esc(x.phone)}</div></div>${s?`<span class="chip ${s.s}">${s.s==='yes'?'atsiliepė':'neatsiliepė'} ${hm(s.t)}</span>`:'<span class="chip">laukia</span>'}</li>`; }).join('')}</ul>
-   <p class="alinfo">Aliarmas pradėtas ${AL.started?hm(AL.started):'—'}. Bakstelėk bet kurį šaulį, kad skambintum jam.</p>
+  b.innerHTML=top+(G_.rv?`<div class="row"><button id="alRvGo">Rodyti susirinkimo vietą · ${esc(mgrs(G_.rv))}</button></div>`:'')+`<ul class="alist">${G_.list.map((x,k)=>{ const s=G_.st[x.id]; return `<li class="${k===i?'on':''}" data-k="${k}"><span class="n">${k+1}</span><div class="t"><div><b>${esc(x.name)}</b></div><div>${esc(x.phone)}</div></div>${s?`<span class="chip ${s.s}">${s.s==='yes'?'atsiliepė':'neatsiliepė'} ${hm(s.t)}</span>`:'<span class="chip">laukia</span>'}</li>`; }).join('')}</ul>
+   <p class="alinfo">Aliarmas pradėtas ${G_.started?hm(G_.started):'—'}. Bakstelėk bet kurį šaulį, kad skambintum jam.</p>
    <div class="row"><button id="alReset">Naujas aliarmas (išvalyti žymes)</button></div>`;
 }
 $('#alB').addEventListener('click',async e=>{
-  const t=e.target, x=t.dataset.x, i=+t.dataset.i;
-  if(x==='up'||x==='dn'){ const j=x==='up'?i-1:i+1; [AL.list[i],AL.list[j]]=[AL.list[j],AL.list[i]]; alSave(); return alRender(); }
-  if(x==='del'){ if(!t.dataset.c){ t.dataset.c=1; t.textContent='?'; return; } AL.list.splice(i,1); AL.cur=0; alSave(); return alRender(); }
-  if(x==='ed'){ const c=AL.list[i]; AL.list.splice(i,1); alSave(); alRender(); $('#acN').value=c.name; $('#acP').value=c.phone; $('#acN').focus(); return; }
+  const t=e.target, x=t.dataset.x, i=+t.dataset.i, G_=AL.groups[alG];
+  if(t.dataset.g){ alG=t.dataset.g; return alRender(); }
+  if(x==='up'||x==='dn'){ const j=x==='up'?i-1:i+1; [G_.list[i],G_.list[j]]=[G_.list[j],G_.list[i]]; alSave(); return alRender(); }
+  if(x==='del'){ if(!t.dataset.c){ t.dataset.c=1; t.textContent='?'; return; } G_.list.splice(i,1); G_.cur=0; alSave(); return alRender(); }
+  if(x==='ed'){ const c=G_.list[i]; G_.list.splice(i,1); alSave(); alRender(); $('#acN').value=c.name; $('#acP').value=c.phone; $('#acN').focus(); return; }
   if(t.id==='acAdd'){ const n=$('#acN').value.trim(), ph=$('#acP').value.trim(); if(!n||ph.replace(/[^\d]/g,'').length<6){ $('#acE').textContent='Įvesk vardą ir telefono numerį'; return; }
-    AL.list.push({id:uid(),name:n,phone:ph}); alSave(); alRender(); setTimeout(()=>$('#acN').focus(),30); return; }
-  if(t.id==='acPick'){ try{ const r=await navigator.contacts.select(['name','tel'],{multiple:true}); for(const c of r){ const ph=(c.tel||[])[0]; if(ph) AL.list.push({id:uid(),name:(c.name||[])[0]||ph,phone:ph}); } alSave(); alRender(); }catch(_){ } return; }
-  if(t.id==='alYes'||t.id==='alNo'){ const c=AL.list[AL.cur]; AL.st[c.id]={s:t.id==='alYes'?'yes':'no',t:Date.now()};
-    AL.cur = t.id==='alYes' ? -1 : alNextFrom(AL.cur+1); alSave(); return alRender(); }
-  if(t.id==='alAgain'){ AL.st={}; AL.cur=0; alSave(); return alRender(); }
-  if(t.id==='alReset'){ if(!t.dataset.c){ t.dataset.c=1; t.textContent='Tikrai išvalyti žymes?'; return; } AL.st={}; AL.cur=0; AL.started=Date.now(); alSave(); return alRender(); }
-  const li=t.closest('li[data-k]'); if(li&&alView==='run'){ AL.cur=+li.dataset.k; alSave(); alRender(); window.scrollTo(0,0); }
+    G_.list.push({id:uid(),name:n,phone:ph}); alSave(); alRender(); setTimeout(()=>$('#acN').focus(),30); return; }
+  if(t.id==='acPick'){ try{ const r=await navigator.contacts.select(['name','tel'],{multiple:true}); for(const c of r){ const ph=(c.tel||[])[0]; if(ph) G_.list.push({id:uid(),name:(c.name||[])[0]||ph,phone:ph}); } alSave(); alRender(); }catch(_){ } return; }
+  if(t.id==='acRv'){ return dlgRv(alG); }
+  if(t.id==='alRvGo'){ return rvShow(alG); }
+  if(t.id==='alYes'||t.id==='alNo'){ const c=G_.list[G_.cur]; G_.st[c.id]={s:t.id==='alYes'?'yes':'no',t:Date.now()}; G_.cur = t.id==='alYes' ? -1 : alNextFrom(G_,G_.cur+1); alSave(); return alRender(); }
+  if(t.id==='alAgain'){ G_.st={}; G_.cur=0; alSave(); return alRender(); }
+  if(t.id==='alReset'){ if(!t.dataset.c){ t.dataset.c=1; t.textContent='Tikrai išvalyti žymes?'; return; } G_.st={}; G_.cur=0; G_.started=Date.now(); alSave(); return alRender(); }
+  const li=t.closest('li[data-k]'); if(li&&alView==='run'){ G_.cur=+li.dataset.k; alSave(); alRender(); $('#alB').scrollTop=0; }
 });
 $('#alB').addEventListener('change',e=>{ if(e.target.id==='acS'){ AL.sms=e.target.value; alSave(); } });
 $('#alB').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='acN'||e.target.id==='acP')){ e.preventDefault(); $('#acAdd').click(); } });
-$('#bAlarm').onclick=alOpen;
 $('#alX').onclick=()=>{ $('#al').hidden=true; };
-$('#alEdit').onclick=()=>{ alView=alView==='run'?'edit':'run'; if(alView==='run'){ if(AL.cur>=AL.list.length) AL.cur=0; if(!AL.started){ AL.started=Date.now(); alSave(); } } alRender(); };
+$('#alEdit').onclick=()=>{ const G_=AL.groups[alG]; alView=alView==='run'?'edit':'run'; if(alView==='run'){ if(G_.cur>=G_.list.length) G_.cur=0; if(!G_.started){ G_.started=Date.now(); alSave(); } } alRender(); };
+$('#bAlarm').onclick=e=>showMenu(e.currentTarget,[{label:'Aliarmas · Skyrius',sub:`${AL.groups.sk.list.length} kont.`,fn:()=>alOpen('sk')},{label:'Aliarmas · Būrys',sub:`${AL.groups.bu.list.length} kont.`,fn:()=>alOpen('bu')}]);
+// Susirinkimo vietos
+function rvShow(g){ const rv=AL.groups[g].rv; if(!rv) return dlgRv(g); $('#al').hidden=true; closeDlg&&!$('#dlg').hidden&&closeDlg(); pin=null; sel={t:'rv',g}; centerOn(rv,15); showCard(); }
+$('#bRv').onclick=e=>showMenu(e.currentTarget,['sk','bu'].map(g=>({label:`${GNk[g]} susirinkimo vieta`,sub:AL.groups[g].rv?mgrs(AL.groups[g].rv).replace(/^\S+\s/,''):'nustatyti',fn:()=>rvShow(g)})));
+function dlgRv(g){
+  const G_=AL.groups[g], last=G_.rv?G.toMGRS(G_.rv.lat,G_.rv.lon):(c0=>G.toMGRS(c0.lat,c0.lon))(toLL(W/2,H/2));
+  const back=!$('#al').hidden; $('#al').hidden=true;
+  openDlg(`${GNk[g]} susirinkimo vieta`,`
+   <div class="f"><label for="rvN">Pavadinimas (nebūtina)</label><input id="rvN" maxlength="30" value="${esc(G_.rv&&G_.rv.name||'')}" placeholder="pvz. Miško aikštelė"></div>
+   <div class="f"><label for="rvM">MGRS koordinatė</label><input id="rvM" autocomplete="off" autocapitalize="characters" value="${G_.rv?esc(mgrs(G_.rv)):''}" placeholder="${esc(last.text)}"></div>
+   <div class="err" id="rvE"></div>
+   <div class="row"><button id="rvMap">Rinktis žemėlapyje</button><button id="rvGps">Mano vieta (GPS)</button></div>
+   <div class="row">${G_.rv?'<button id="rvDel">Išvalyti</button>':''}<button id="rvOk" class="pri">Išsaugoti</button></div>
+   <p class="alinfo">🔒 Susirinkimo vieta saugoma tik šiame telefone.</p>`, b=>{
+    const set=ll=>{ G_.rv={lat:ll.lat,lon:ll.lon,name:($('#rvN')?$('#rvN').value.trim():'')||''}; alSave(); render(); };
+    const ctx={zone:last.zone,band:last.band,sq:last.sq};
+    $('#rvOk').onclick=()=>{ const v=$('#rvM').value.trim(); if(!v){ $('#rvE').textContent='Įvesk koordinatę arba pasirink žemėlapyje'; return; } try{ const r=G.parseMGRS(v,ctx); set(r); closeDlg(); rvShow(g); }catch(err){ $('#rvE').textContent=err.message; } };
+    $('#rvMap').onclick=()=>{ const nm=$('#rvN').value.trim(); closeDlg(); startPick({name:`${GNk[g]} susirinkimo vieta`, cb:ll=>{ G_.rv={lat:ll.lat,lon:ll.lon,name:nm}; alSave(); rvShow(g); }}); };
+    $('#rvGps').onclick=()=>{ const nm=$('#rvN').value.trim(); const done=p=>{ G_.rv={lat:p.lat,lon:p.lon,name:nm}; alSave(); closeDlg(); rvShow(g); };
+      if(gps) return done(gps); if(!navigator.geolocation) return $('#rvE').textContent='GPS nepasiekiamas';
+      $('#rvE').textContent='Ieškoma GPS…'; navigator.geolocation.getCurrentPosition(p=>done({lat:p.coords.latitude,lon:p.coords.longitude}),err=>$('#rvE').textContent='GPS: '+err.message,{enableHighAccuracy:true,timeout:30000,maximumAge:0}); };
+    const d=$('#rvDel'); if(d) d.onclick=()=>{ G_.rv=null; alSave(); closeDlg(); render(); toast('Susirinkimo vieta išvalyta'); };
+  }, ()=>{ if(back&&$('#al').hidden&&!pick){ /* grąžinti į kontaktų langą tik jei vieta neparodyta žemėlapyje */ } });
+}
+
+/* ---------- Brūkšniniai kodai: Code128 (B) ir EAN-13 → SVG ---------- */
+const C128=['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
+function code128(txt){ // grąžina modulių juostas: masyvas [plotis, juoda?]
+  if(!/^[\x20-\x7e]+$/.test(txt)) throw new Error('Code128: leidžiamos tik lotyniškos raidės, skaitmenys ir ženklai');
+  const vals=[104,...[...txt].map(c=>c.charCodeAt(0)-32)]; let sum=104; for(let i=1;i<vals.length;i++) sum+=vals[i]*i; vals.push(sum%103,106);
+  const out=[]; for(const v of vals){ [...C128[v]].forEach((w,k)=>out.push([+w,k%2===0])); } return out;
+}
+const EAN_L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],
+      EAN_G=['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'],
+      EAN_R=['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'],
+      EAN_P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function eanCheck(d12){ let s=0; for(let i=0;i<12;i++) s+=(+d12[i])*(i%2?3:1); return (10-s%10)%10; }
+function ean13(txt){
+  const d=String(txt).replace(/\s/g,''); if(!/^\d{12,13}$/.test(d)) throw new Error('EAN-13: reikia 12 arba 13 skaitmenų');
+  const c=eanCheck(d.slice(0,12)); if(d.length===13&&+d[12]!==c) throw new Error(`EAN-13: neteisingas kontrolinis skaitmuo (turėtų būti ${c})`);
+  const full=d.slice(0,12)+c, par=EAN_P[+full[0]]; let bits='101';
+  for(let i=1;i<=6;i++) bits+=(par[i-1]==='L'?EAN_L:EAN_G)[+full[i]]; bits+='01010'; for(let i=7;i<=12;i++) bits+=EAN_R[+full[i]]; bits+='101';
+  const out=[]; let k=0; while(k<bits.length){ let j=k; while(j<bits.length&&bits[j]===bits[k]) j++; out.push([j-k,bits[k]==='1']); k=j; } return {bars:out, full};
+}
+function barSvg(bars, label){ const q=10, mods=bars.reduce((a,b)=>a+b[0],0)+q*2; let x=q, r='';
+  for(const [w,b] of bars){ if(b) r+=`<rect x="${x}" y="0" width="${w}" height="60" fill="#000"/>`; x+=w; }
+  return `<svg viewBox="0 0 ${mods} ${label?74:60}" width="100%" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" role="img" aria-label="Brūkšninis kodas ${esc(label||'')}" style="background:#fff;display:block"><rect width="${mods}" height="${label?74:60}" fill="#fff"/>${r}${label?`<text x="${mods/2}" y="71" text-anchor="middle" font-family="monospace" font-size="9" fill="#000">${esc(label)}</text>`:''}</svg>`; }
+
+/* ---------- Nuolaidos (saugoma TIK šiame telefone) ---------- */
+let DISC=[], dcSel=null, DSH={items:[],upd:null,fetched:null};
+// Bendras sąrašas: nuolaidos.json tame pačiame GitHub repo (tvarko administratorius). Iš telefono niekas nesiunčiama – tik parsisiunčiamas failas.
+const TYMAP={tekstas:'txt',code128:'c128',ean13:'ean',nuotrauka:'img'};
+const sameOrigin=u=>{ try{ return new URL(u,location.href).origin===location.origin; }catch(_){ return false; } };
+async function dcFetch(){
+  try{ const r=await fetch('nuolaidos.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw 0; const j=await r.json(); const arr=Array.isArray(j)?j:(j&&j.nuolaidos)||[];
+    DSH={items:arr.filter(o=>o&&o.pavadinimas).slice(0,300).map((o,i)=>{ const ty=TYMAP[o.tipas]||'txt', src=o.nuotrauka&&sameOrigin(o.nuotrauka)?String(o.nuotrauka):'';
+      return {id:'sh'+i,title:String(o.pavadinimas).slice(0,60),note:String(o.aprasymas||'').slice(0,200),code:String(o.kodas||'').slice(0,64),type:ty==='img'&&!src?'txt':ty,src,shared:true}; }),
+      upd:j&&j.atnaujinta?String(j.atnaujinta).slice(0,20):null, fetched:Date.now()};
+    DB.set('discShared',DSH); }catch(_){ }
+  if(!$('#dc').hidden) dcRender();
+}
+const dcAll=()=>[...DSH.items,...DISC];
+const dcSave=()=>DB.set('disc',DISC);
+let dcUrls={}; const dcImg=d=>{ if(!d.img) return ''; if(!dcUrls[d.id]) dcUrls[d.id]=URL.createObjectURL(d.img); return dcUrls[d.id]; };
+function dcCode(d){ try{ if(d.type==='c128') return barSvg(code128(d.code)); if(d.type==='ean') return barSvg(ean13(d.code).bars); }catch(err){ return `<p style="color:#b00">${esc(err.message)}</p>`; } return ''; }
+function dcRender(){
+  const b=$('#dcB');
+  if(dcSel){ const d=dcAll().find(x=>x.id===dcSel); if(!d){ dcSel=null; return dcRender(); }
+    $('#dcT').textContent='Nuolaida'; $('#dcAdd').hidden=true;
+    b.innerHTML=`<div class="dshow"><h3>${esc(d.title)}</h3>${d.note?`<div class="dn">${esc(d.note)}</div>`:''}
+      ${d.type==='img'&&(d.img||d.src)?`<img src="${d.src?esc(d.src):dcImg(d)}" alt="Nuolaidos kodo nuotrauka">`:dcCode(d)}
+      ${d.code?`<div class="dc">${esc(d.type==='ean'?(()=>{try{return ean13(d.code).full}catch(_){return d.code}})():d.code)}</div>`:''}</div>
+     <p class="alinfo" style="text-align:center">Rodydamas kasoje padidink ekrano ryškumą.</p>
+     ${d.shared?`<p class="alinfo" style="text-align:center">Bendra nuolaida${DSH.upd?` · sąrašas atnaujintas ${esc(DSH.upd)}`:''}</p><div class="row">${d.code?'<button id="dcCopy">Kopijuoti kodą</button>':''}</div>`
+      :`<div class="row">${d.code?'<button id="dcCopy">Kopijuoti kodą</button>':''}<button id="dcEd">Taisyti</button><button id="dcDel">Ištrinti</button></div>${d.type!=='img'?'<div class="row"><button id="dcJson">Kopijuoti bendram sąrašui (JSON)</button></div>':''}`}
+     <div class="row"><button id="dcBack">← Visos nuolaidos</button></div>`;
+    return; }
+  $('#dcT').textContent='Nuolaidos'; $('#dcAdd').hidden=false;
+  const item=d=>`<button class="dcard" data-d="${esc(d.id)}"><b>${esc(d.title)}</b><small>${esc(d.note||'')}${d.note&&d.code?' · ':''}${d.code?esc(d.code):''}${!d.code&&d.type==='img'?'nuotrauka':''}</small></button>`;
+  b.innerHTML=`<h3 class="dsec">Bendros nuolaidos <small>${DSH.fetched?(DSH.upd?`atnaujinta ${esc(DSH.upd)}`:''):'(dar neparsisiųsta – reikia interneto)'}</small></h3>`
+   +(DSH.items.length?DSH.items.map(item).join(''):'<div class="empty" style="padding-top:4px">Bendrų nuolaidų kol kas nėra.</div>')
+   +`<h3 class="dsec">Mano nuolaidos</h3>`
+   +(DISC.length?DISC.map(item).join(''):'<div class="empty" style="padding-top:4px">Asmeninių nuolaidų nėra. Spausk „+ Nauja“ – pavadinimas (pvz. „AIC 10%“), kodas, brūkšninis kodas ar kortelės nuotrauka.</div>')
+   +'<p class="alinfo">🔒 Asmeninės nuolaidos saugomos tik šiame telefone. Bendrą sąrašą tvarko programėlės administratorius.</p>';
+}
+$('#dcB').addEventListener('click',async e=>{
+  const card=e.target.closest('[data-d]'); if(card){ dcSel=card.dataset.d; return dcRender(); }
+  const t=e.target; const d=DISC.find(x=>x.id===dcSel);
+  if(t.id==='dcBack'){ dcSel=null; return dcRender(); }
+  if(t.id==='dcCopy'){ try{ await navigator.clipboard.writeText(d.code); toast('Kodas nukopijuotas'); }catch(_){ toast('Nepavyko nukopijuoti'); } }
+  if(t.id==='dcEd') return dlgDisc(d);
+  if(t.id==='dcJson'){ const o={pavadinimas:d.title}; if(d.note) o.aprasymas=d.note; if(d.code) o.kodas=d.code; o.tipas={txt:'tekstas',c128:'code128',ean:'ean13'}[d.type]||'tekstas';
+    try{ await navigator.clipboard.writeText(JSON.stringify(o,null,2)); toast('Nukopijuota – įklijuok į nuolaidos.json sąrašą',4000); }catch(_){ toast('Nepavyko nukopijuoti'); } }
+  if(t.id==='dcDel'){ if(!t.dataset.c){ t.dataset.c=1; t.textContent='Tikrai ištrinti?'; return; } DISC=DISC.filter(x=>x.id!==dcSel); dcSave(); dcSel=null; dcRender(); }
+});
+function dlgDisc(d){
+  const isNew=!d; d=d||{id:uid(),title:'',note:'',code:'',type:'txt',img:null}; let img=d.img;
+  openDlg(isNew?'Nauja nuolaida':'Taisyti nuolaidą',`
+   <div class="f"><label for="dT">Pavadinimas</label><input id="dT" maxlength="40" value="${esc(d.title)}" placeholder="pvz. AIC 10%"></div>
+   <div class="f"><label for="dN">Aprašymas (nebūtina)</label><input id="dN" maxlength="80" value="${esc(d.note)}" placeholder="pvz. parodyti šaulio pažymėjimą"></div>
+   <div class="f"><label for="dTy">Kodo tipas</label><select id="dTy"><option value="txt">Tik tekstinis kodas</option><option value="c128">Brūkšninis kodas (Code128)</option><option value="ean">Brūkšninis kodas EAN-13 (13 skaitmenų)</option><option value="img">Kortelės / kodo nuotrauka</option></select></div>
+   <div class="f" id="dCw"><label for="dC">Kodas</label><input id="dC" maxlength="48" autocomplete="off" value="${esc(d.code)}" placeholder="pvz. SAULYS10"></div>
+   <div class="f" id="dIw"><label>Nuotrauka</label><div class="row" style="margin-top:0"><label style="flex:1;display:grid;place-items:center;min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--pn2)">Fotografuoti / įkelti<input type="file" id="dI" accept="image/*" capture="environment" hidden></label></div><div class="note" id="dIs">${img?'Nuotrauka pridėta ✓':'Tinka QR kodams ir kortelėms'}</div></div>
+   <div id="dPv" style="margin-top:10px"></div><div class="err" id="dE"></div>
+   <div class="row"><button id="dOk" class="pri">Išsaugoti</button></div>`, b=>{
+    $('#dTy').value=d.type;
+    const upd=()=>{ const ty=$('#dTy').value; $('#dIw').hidden=ty!=='img'; $('#dC').placeholder=ty==='ean'?'13 skaitmenų':'pvz. SAULYS10';
+      const tmp={type:ty,code:$('#dC').value.trim()}; $('#dPv').innerHTML=(ty==='c128'||ty==='ean')&&tmp.code?`<div style="background:#fff;padding:8px;border-radius:8px">${dcCode(tmp)}</div>`:''; };
+    b.addEventListener('input',upd); b.addEventListener('change',upd); upd();
+    $('#dI').onchange=e=>{ const f=e.target.files[0]; if(f){ img=f; $('#dIs').textContent='Nuotrauka pridėta ✓'; } };
+    $('#dOk').onclick=()=>{ const ty=$('#dTy').value, title=$('#dT').value.trim(), code=$('#dC').value.trim();
+      if(!title){ $('#dE').textContent='Įrašyk pavadinimą'; return; }
+      if(ty==='img'&&!img){ $('#dE').textContent='Pridėk nuotrauką'; return; }
+      if(ty==='c128'||ty==='ean'){ try{ ty==='c128'?code128(code):ean13(code); }catch(err){ $('#dE').textContent=err.message; return; } }
+      Object.assign(d,{title,note:$('#dN').value.trim(),code,type:ty,img:ty==='img'?img:null}); delete dcUrls[d.id];
+      if(isNew) DISC.push(d); dcSave(); closeDlg(); dcSel=d.id; $('#dc').hidden=false; dcRender(); };
+    setTimeout(()=>$('#dT').focus(),60);
+  });
+}
+$('#bDisc').onclick=()=>{ dcSel=null; $('#dc').hidden=false; dcRender(); if(navigator.onLine) dcFetch(); };
+$('#dcX').onclick=()=>{ $('#dc').hidden=true; };
+$('#dcAdd').onclick=()=>dlgDisc(null);
 
 /* ---------- Paleidimas ---------- */
 addEventListener('resize',resize);
@@ -1014,7 +1186,7 @@ addEventListener('resize',resize);
   if(location.protocol==='file:') S.base='sat';
   const st=await DB.get('state'); if(st){ Object.assign(S,st.S||{}); points=st.points||[]; route=st.route||[]; ctrl=st.ctrl||[]; mapId=st.mapId||null; alts=st.alts||[]; routeId=st.routeId||null; routeName=st.routeName||''; if(st.view) view=st.view; }
   if(location.protocol==='file:' && (S.base==='osm'||S.base==='topo')) S.base='sat';
-  const al=await DB.get('alarm'); if(al) AL=Object.assign(AL,al);
+  alLoad(await DB.get('alarm')); DISC=(await DB.get('disc'))||[]; DSH=(await DB.get('discShared'))||DSH; if(navigator.onLine) setTimeout(dcFetch,1500);
   syncBtns(); resize(); renderList();
   const img=await DB.get('img'); if(img){ try{ await setImg(img,true); if(ctrl.length>=3 && await buildWarp(false)){ const ms=await listMaps(); if(!ms.some(x=>x.id===mapId)){ mapId=null; await saveMap(); } } syncBtns(); }catch(_){} }
   if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});

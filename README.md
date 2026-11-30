@@ -24,8 +24,28 @@ Ribojimai iPhone: nėra vibracijos priėjus tašką; ekrano neužgesimas gali ne
 - **Synology**: Web Station + savo domenas (DDNS) su Let's Encrypt sertifikatu, failus į `web/taknav/`. Reikia HTTPS – be jo GPS ir įdiegimas neveiks.
 - **Tikras APK**: kai programa jau pasiekiama per HTTPS, pwabuilder.com įvesk jos adresą → *Package for stores* → Android → atsisiųsk APK ir įdiek (leisk diegti iš nežinomų šaltinių).
 
-## Aliarmas
-Raudonas varpelio mygtukas dešinėje atidaro **skambinimo grandinę**. Kontaktuose surašyk šaulius ta tvarka, kuria turi skambinti (galima pasirinkti iš telefono kontaktų). Aliarmo metu rodomas pirmas – **Skambinti** arba **SMS**; jei **Neatsiliepė**, rodomas kitas, jei **Atsiliepė** – grandinė perduota. Vardai ir numeriai saugomi tik telefone, niekur nesiunčiami ir neįeina į eksporto failus.
+## Skyrius, būrys ir aliarmas
+Nustatymai → **Skyrius ir būrys**: atskirai surašyk skyriaus ir būrio kontaktus (eilės tvarka, galima pasirinkti iš telefono kontaktų) ir jų **susirinkimo vietas** (MGRS, žemėlapyje arba pagal GPS).
+Raudonas varpelis dešinėje → pasirink **Skyrius** arba **Būrys** → skambinimo grandinė. Žalia vėliavėlė → **susirinkimo vieta** žemėlapyje su azimutu ir atstumu nuo tavęs. Aliarmo metu rodomas pirmas – **Skambinti** arba **SMS**; jei **Neatsiliepė**, rodomas kitas, jei **Atsiliepė** – grandinė perduota. Vardai ir numeriai saugomi tik telefone, niekur nesiunčiami ir neįeina į eksporto failus.
+
+## Nuolaidos
+Geltonas pinigėlio mygtukas dešinėje → **Nuolaidos**: įrašyk pavadinimą (pvz. „AIC 10%“), aprašymą ir kodą – kaip tekstą, brūkšninį kodą (Code128 arba EAN-13) arba kortelės nuotrauką. Kasoje parodai ekraną. Saugoma tik telefone.
+
+### Bendras nuolaidų sąrašas (tvarko administratorius)
+Repo faile `nuolaidos.json` surašytos nuolaidos rodomos visiems skiltyje **Bendros nuolaidos** (atsinaujina atidarius programėlę su internetu, be ryšio rodoma paskutinė versija). Redaguok failą GitHub (pieštuko ženklas → Commit changes). Formatas:
+
+```json
+{
+  "atnaujinta": "2026-12-01",
+  "nuolaidos": [
+    { "pavadinimas": "AIC 10%", "aprasymas": "Parodyti šaulio pažymėjimą", "kodas": "SAULYS10", "tipas": "code128" },
+    { "pavadinimas": "Parduotuvė X", "kodas": "4006381333931", "tipas": "ean13" },
+    { "pavadinimas": "Kavinė Y -15%", "tipas": "nuotrauka", "nuotrauka": "nuolaidos/kavine-y.jpg" }
+  ]
+}
+```
+`tipas`: `tekstas`, `code128`, `ean13` arba `nuotrauka` (paveikslėlis įkeltas į tą patį repo). Tarp įrašų – kableliai, paskutinis be kablelio. Patogiausia: susikurk nuolaidą programėlėje → **Kopijuoti bendram sąrašui (JSON)** → įklijuok į failą.
+⚠ Repo viešas – kas žino adresą, mato ir šį failą.
 
 ## TacMed
 Viršuje esantis širdies mygtukas atidaro **TacMed** – taktinės pagalbos lauke (TFC) atmintinę pagal MARCH PAWS: kiekvienas etapas su veiksmais, kritiniais žingsniais (K) ir nuorodomis į JTS video bei įgūdžių korteles (nuorodos veikia tik su internetu, pati atmintinė – ir be jo). „← TakNav“ grąžina į žemėlapį.
