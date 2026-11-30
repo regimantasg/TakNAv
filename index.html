@@ -224,7 +224,7 @@ a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radi
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const G = GEO, D = G.D, VERSION='2026-12-01 · v18';
+const G = GEO, D = G.D, VERSION='2026-12-01 · v19';
 
 /* ---------- Būsena ---------- */
 const SOURCES = {
@@ -259,6 +259,25 @@ addEventListener('pagehide',flush); document.addEventListener('visibilitychange'
 /* ---------- Geo pagalbinės ---------- */
 const workZone = () => ctrl.length ? ctrl[0].zone : G.zoneOf(G.unmerc(view.X,view.Y).lon);
 const mgrs = p => G.toMGRS(p.lat,p.lon,S.digits).text;
+// WGS84: dešimtainiai laipsniai ir laipsniai-minutės-sekundės
+const wgs = p => `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`;
+const dms1=(v,pos,neg)=>{ const a=Math.abs(v), d=Math.floor(a), m=Math.floor((a-d)*60), s=((a-d)*60-m)*60; return `${d}°${String(m).padStart(2,'0')}′${s.toFixed(1).padStart(4,'0')}″${v>=0?pos:neg}`; };
+const dms = p => `${dms1(p.lat,'N','S')} ${dms1(p.lon,'E','W')}`;
+// Priima „54.6872, 25.2797“, „54,6872 25,2797“, „N54.6872 E25.2797“, „54°41′14″N 25°16′47″E“
+function parseWGS(str){
+  let s=String(str||'').trim().toUpperCase().replace(/Š/g,'N').replace(/(^|[^A-Z])P(?=[\s\d])/g,'$1S').replace(/R(?=[\s\d]|$)/g,'E');
+  if(!/°|′|″|'|"|\d[.,]\d/.test(s)) return null;
+  if(!s.includes('.')) s=s.replace(/(\d),(\d)/g,'$1.$2');
+  const parts=s.split(/(?<=[NSEW])\s*|[,;]\s*|\s{2,}/).filter(Boolean);
+  let toks=[]; const re=/([NSEW])?\s*(-?\d+(?:\.\d+)?)\s*°?\s*(?:(\d+(?:\.\d+)?)\s*['′]\s*)?(?:(\d+(?:\.\d+)?)\s*["″]\s*)?([NSEW])?/g; let m;
+  while((m=re.exec(s))&&toks.length<3){ if(!m[2]) { re.lastIndex++; continue; } let v=Math.abs(+m[2])+(+m[3]||0)/60+(+m[4]||0)/3600; if(m[2].startsWith('-')) v=-v; const h=m[1]||m[5]; if(h==='S'||h==='W') v=-Math.abs(v); toks.push({v,h}); }
+  if(toks.length!==2) return null;
+  let [a,b]=toks; if(a.h==='E'||a.h==='W'||b.h==='N'||b.h==='S') [a,b]=[b,a];
+  const lat=a.v, lon=b.v; if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)) throw new Error('WGS84: platuma turi būti −90…90, ilguma −180…180');
+  return {lat,lon};
+}
+// MGRS arba WGS84
+function parseCoord(str,ctx){ const w=parseWGS(str); if(w) return w; return G.parseMGRS(str,ctx); }
 const refName = () => ({grid:'tinklelio', true:'tikrasis', mag:'magnetinis'})[S.azRef];
 function fromGrid(az, p){ const g=G.convergence(p.lat,p.lon,workZone()); let a=az; if(S.azRef!=='grid') a+=g; if(S.azRef==='mag') a-=S.decl; return (a%360+360)%360; }
 function toGrid(az, p){ const g=G.convergence(p.lat,p.lon,workZone()); let a=az; if(S.azRef==='mag') a+=S.decl; if(S.azRef!=='grid') a-=g; return (a%360+360)%360; }
@@ -497,7 +516,7 @@ function showCard(){
     if(i){ const l=leg(route[i-1],p); extra=`<div class="sm">Nuo ${esc(wn(i-1))}: az. ${fAz(l.az)} · atgal ${fAz(l.back)} · ${fD(l.d)}</div>`; }
     btns='<button data-a="ren">Pervadinti</button>'+(isEnd(i)?'':`<button data-a="key">${p.key?'→ Tarpinis':'→ Maršruto taškas'}</button>`)+(gps?'<button data-a="goto">Eiti čia</button>':'')+'<button data-a="center">Centruoti</button><button data-a="del">Ištrinti</button>'; }
   if(gps){ const l=leg(gps,p); extra+=`<div class="sm">Nuo tavęs: az. ${fAz(l.az)} · ${fD(l.d)}</div>`; }
-  const ea=elev(p); card.innerHTML=`<h3>${title}</h3><div class="big">${mgrs(p)}</div><div class="sm">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}${ea!=null?` · aukštis ~${fAlt(ea)}`:''}</div>${extra}<div class="row">${btns}<button data-a="close">✕</button></div>`;
+  const ea=elev(p); card.innerHTML=`<h3>${title}</h3><div class="big">${mgrs(p)}</div><div class="sm">WGS84 ${wgs(p)}${ea!=null?` · aukštis ~${fAlt(ea)}`:''}</div>${extra}<div class="row">${btns}<button data-a="close">✕</button></div>`;
   card.hidden=false;
 }
 card.addEventListener('click',e=>{ const a=e.target.dataset.a; if(!a) return;
@@ -711,7 +730,7 @@ function dlgAdd(){
   openDlg('Naujas taškas',`
   <div class="seg seg4"><button class="on" data-h="mgrs">Koordinatės</button><button data-h="az">Azimutas</button><button data-h="map">Žemėlapyje</button><button data-h="gps">Mano vieta</button></div>
   <div class="f"><label for="aName">Pavadinimas</label><input id="aName" value="P${points.length+1}" maxlength="24"></div>
-  <div id="hM"><div class="f"><label for="aM">MGRS (galima trumpai: „LA 123 456“ arba „123 456“ – trūkstama dalis imama iš ${esc(last.zone+last.band+' '+last.sq)})</label><input id="aM" autocomplete="off" autocapitalize="characters" placeholder="${esc(last.text)}"></div></div>
+  <div id="hM"><div class="f"><label for="aM">MGRS arba WGS84 (pvz. „54.68720, 25.27970“). MGRS galima trumpai: „LA 123 456“ arba „123 456“ – trūkstama dalis imama iš ${esc(last.zone+last.band+' '+last.sq)})</label><input id="aM" autocomplete="off" autocapitalize="characters" placeholder="${esc(last.text)}"></div></div>
   <div id="hA" hidden><div class="f"><label for="aF">Nuo</label><select id="aF">${fromOpts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select></div>
    <div class="f2"><div class="f"><label for="aAz">Azimutas, ° (${refName()})</label><input id="aAz" type="number" inputmode="decimal" min="0" max="360" step="any"></div>
    <div class="f"><label for="aD">Atstumas, ${uLbl()}</label><input id="aD" type="number" inputmode="decimal" min="0" step="any"></div></div></div>
@@ -722,13 +741,13 @@ function dlgAdd(){
   <div class="row"><button id="aGo" class="pri">Pridėti tašką</button></div>`, b=>{
     let res=null; const ctx={zone:last.zone,band:last.band,sq:last.sq};
     const calc=()=>{ res=null; $('#aE').textContent=''; try{
-      if(how==='mgrs'){ const v=$('#aM').value.trim(); if(!v){ $('#aP').textContent='—'; return; } res=G.parseMGRS(v,ctx); }
+      if(how==='mgrs'){ const v=$('#aM').value.trim(); if(!v){ $('#aP').textContent='—'; return; } res=parseCoord(v,ctx); }
       else if(how==='az'){ const f=$('#aF').value, az=parseFloat($('#aAz').value), d=parseFloat($('#aD').value); if(!isFinite(az)||!isFinite(d)){ $('#aP').textContent='—'; return; }
         const from = f==='c'?toLL(W/2,H/2) : f==='g'?gps : f==='r'?route.at(-1) : points[+f.slice(1)];
         res=dest(from,az,S.unit==='pp'?fromPP(d):d); }
       else if(how==='gps'){ res=gpsFix; if(!res){ $('#aP').textContent='—'; return; } }
       else return;
-      $('#aP').textContent=mgrs(res)+(how==='gps'?`  ±${Math.round(res.acc)} m`:''); }catch(e){ $('#aP').textContent='—'; $('#aE').textContent=e.message; } };
+      $('#aP').innerHTML=esc(mgrs(res))+(how==='gps'?`  ±${Math.round(res.acc)} m`:'')+`<div class="note" style="font-weight:400">WGS84: ${esc(wgs(res))}</div>`; }catch(e){ $('#aP').textContent='—'; $('#aE').textContent=e.message; } };
     const getGps=()=>{
       if(gps){ gpsFix={...gps}; $('#aGs').textContent='Imama dabartinė GPS vieta (GPS įjungtas).'; return calc(); }
       if(!navigator.geolocation){ $('#aGs').textContent='GPS šiame įrenginyje nepasiekiamas.'; return; }
@@ -767,7 +786,7 @@ function dlgSet(){
    <div class="note">Atsisiunčia naujausią versiją. Tavo žemėlapiai, maršrutai ir taškai lieka.</div></div>
   <div class="f"><label>Skyrius ir būrys</label>
    <div class="grp"><button id="sGsk">Skyriaus kontaktai<small>${AL.groups.sk.list.length} šaul. · SV: ${AL.groups.sk.rv?'nustatyta':'nėra'}</small></button><button id="sGbu">Būrio kontaktai<small>${AL.groups.bu.list.length} šaul. · SV: ${AL.groups.bu.rv?'nustatyta':'nėra'}</small></button></div>
-   <div class="grp"><button id="sRsk">Skyriaus susirinkimo vieta<small>${AL.groups.sk.rv?esc(mgrs(AL.groups.sk.rv)):'nustatyti'}</small></button><button id="sRbu">Būrio susirinkimo vieta<small>${AL.groups.bu.rv?esc(mgrs(AL.groups.bu.rv)):'nustatyti'}</small></button></div>
+   <div class="grp"><button id="sRsk">Skyriaus susirinkimo vieta<small>${AL.groups.sk.rv?esc(mgrs(AL.groups.sk.rv))+'<br>'+esc(wgs(AL.groups.sk.rv)):'nustatyti'}</small></button><button id="sRbu">Būrio susirinkimo vieta<small>${AL.groups.bu.rv?esc(mgrs(AL.groups.bu.rv))+'<br>'+esc(wgs(AL.groups.bu.rv)):'nustatyti'}</small></button></div>
    <div class="note">🔒 Kontaktai ir susirinkimo vietos saugomi tik šiame telefone.</div></div>
   <div class="f"><label>Parama</label><div class="note" style="font-size:15px">TakNav nemokamas, be reklamų. Jei nori paremti kūrėją – kam negaila :)</div>
    <a href="https://revolut.me/regimavqeo" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:44px;margin-top:8px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);text-decoration:none;font-weight:600">Paremti per Revolut</a><div class="note" style="text-align:center;margin-top:4px">revolut.me/regimavqeo</div></div>
@@ -1020,7 +1039,7 @@ function alRender(){
      <div class="f"><label for="acP">Telefono numeris</label><input id="acP" type="tel" inputmode="tel" maxlength="20" placeholder="+370 6xx xxxxx" autocomplete="off"></div>
      <div class="err" id="acE"></div>
      <div class="row"><button id="acAdd" class="pri">+ Pridėti</button>${pick?'<button id="acPick">Iš telefono kontaktų</button>':''}</div>
-     <div class="f" style="margin-top:20px"><label>${GNk[alG]} susirinkimo vieta</label><div class="row" style="margin-top:0;align-items:center"><span style="flex:1 1 100%">${G_.rv?`<b>${esc(mgrs(G_.rv))}</b>${G_.rv.name?' · '+esc(G_.rv.name):''}`:'<span class="note">nenustatyta</span>'}</span><button id="acRv">${G_.rv?'Keisti':'Nustatyti'}</button></div></div>
+     <div class="f" style="margin-top:20px"><label>${GNk[alG]} susirinkimo vieta</label><div class="row" style="margin-top:0;align-items:center"><span style="flex:1 1 100%">${G_.rv?`<b>${esc(mgrs(G_.rv))}</b>${G_.rv.name?' · '+esc(G_.rv.name):''}<br><span class="note">WGS84 ${esc(wgs(G_.rv))}</span>`:'<span class="note">nenustatyta</span>'}</span><button id="acRv">${G_.rv?'Keisti':'Nustatyti'}</button></div></div>
      <div class="f"><label for="acS">SMS tekstas (bendras)</label><input id="acS" maxlength="160" value="${esc(AL.sms)}"></div>
      <p class="alinfo">🔒 Vardai, numeriai ir susirinkimo vietos saugomi tik šiame telefone. Programėlė jų niekur nesiunčia, nėra jų ir eksporto failuose. Skambinant numeris perduodamas tik telefono skambinimo programai.</p>`;
     return;
@@ -1031,7 +1050,7 @@ function alRender(){
   if(i<0||!c){ top=answered?`<div class="alcur" style="border-color:#2f8a4b"><div class="who">Grandinė perduota ✓</div><div class="num">${esc(answered.name)} atsiliepė ${hm(G_.st[answered.id].t)}</div></div>`
       :`<div class="alcur"><div class="who">Niekas neatsiliepė</div><div class="num">Pranešk vadui ir bandyk iš naujo</div><div class="alres" style="grid-template-columns:1fr"><button id="alAgain" class="pri">Kartoti nuo pradžių</button></div></div>`; }
   else top=`<div class="alcur"><div class="pos">${GN[alG]} · skambink ${i+1} iš ${all}</div><div class="who">${esc(c.name)}</div><div class="num">${esc(c.phone)}</div>
-     <a class="call" href="${esc(telHref(c.phone))}">📞 Skambinti</a><a class="sms" href="${esc(smsHref(c.phone,AL.sms+(G_.rv?` SV: ${mgrs(G_.rv)}`:'')))}">SMS${G_.rv?' (su susirinkimo vieta)':''}</a>
+     <a class="call" href="${esc(telHref(c.phone))}">📞 Skambinti</a><a class="sms" href="${esc(smsHref(c.phone,AL.sms+(G_.rv?` SV: ${mgrs(G_.rv)} (WGS84 ${G_.rv.lat.toFixed(5)}, ${G_.rv.lon.toFixed(5)})`:'')))}">SMS${G_.rv?' (su susirinkimo vieta)':''}</a>
      <div class="alres"><button class="yes" id="alYes">Atsiliepė</button><button class="no" id="alNo">Neatsiliepė → kitas</button></div></div>`;
   b.innerHTML=top+(G_.rv?`<div class="row"><button id="alRvGo">Rodyti susirinkimo vietą · ${esc(mgrs(G_.rv))}</button></div>`:'')+`<ul class="alist">${G_.list.map((x,k)=>{ const s=G_.st[x.id]; return `<li class="${k===i?'on':''}" data-k="${k}"><span class="n">${k+1}</span><div class="t"><div><b>${esc(x.name)}</b></div><div>${esc(x.phone)}</div></div>${s?`<span class="chip ${s.s}">${s.s==='yes'?'atsiliepė':'neatsiliepė'} ${hm(s.t)}</span>`:'<span class="chip">laukia</span>'}</li>`; }).join('')}</ul>
    <p class="alinfo">Aliarmas pradėtas ${G_.started?hm(G_.started):'—'}. Bakstelėk bet kurį šaulį, kad skambintum jam.</p>
@@ -1066,14 +1085,16 @@ function dlgRv(g){
   const back=!$('#al').hidden; $('#al').hidden=true;
   openDlg(`${GNk[g]} susirinkimo vieta`,`
    <div class="f"><label for="rvN">Pavadinimas (nebūtina)</label><input id="rvN" maxlength="30" value="${esc(G_.rv&&G_.rv.name||'')}" placeholder="pvz. Miško aikštelė"></div>
-   <div class="f"><label for="rvM">MGRS koordinatė</label><input id="rvM" autocomplete="off" autocapitalize="characters" value="${G_.rv?esc(mgrs(G_.rv)):''}" placeholder="${esc(last.text)}"></div>
-   <div class="err" id="rvE"></div>
+   <div class="f"><label for="rvM">Koordinatė: MGRS arba WGS84</label><input id="rvM" autocomplete="off" autocapitalize="characters" value="${G_.rv?esc(mgrs(G_.rv)):''}" placeholder="${esc(last.text)}"></div>
+   <div class="prev" id="rvP" style="font-size:15px;font-weight:500">—</div><div class="err" id="rvE"></div>
    <div class="row"><button id="rvMap">Rinktis žemėlapyje</button><button id="rvGps">Mano vieta (GPS)</button></div>
    <div class="row">${G_.rv?'<button id="rvDel">Išvalyti</button>':''}<button id="rvOk" class="pri">Išsaugoti</button></div>
    <p class="alinfo">🔒 Susirinkimo vieta saugoma tik šiame telefone.</p>`, b=>{
     const set=ll=>{ G_.rv={lat:ll.lat,lon:ll.lon,name:($('#rvN')?$('#rvN').value.trim():'')||''}; alSave(); render(); };
     const ctx={zone:last.zone,band:last.band,sq:last.sq};
-    $('#rvOk').onclick=()=>{ const v=$('#rvM').value.trim(); if(!v){ $('#rvE').textContent='Įvesk koordinatę arba pasirink žemėlapyje'; return; } try{ const r=G.parseMGRS(v,ctx); set(r); closeDlg(); rvShow(g); }catch(err){ $('#rvE').textContent=err.message; } };
+    const pv=()=>{ $('#rvE').textContent=''; const v=$('#rvM').value.trim(); if(!v){ $('#rvP').textContent='—'; return null; } try{ const r=parseCoord(v,ctx); $('#rvP').innerHTML=`<b>MGRS</b> ${esc(mgrs(r))}<br><b>WGS84</b> ${esc(wgs(r))}<br><span class="note">${esc(dms(r))}</span>`; return r; }catch(err){ $('#rvP').textContent='—'; $('#rvE').textContent=err.message; return null; } };
+    $('#rvM').oninput=pv; pv();
+    $('#rvOk').onclick=()=>{ const v=$('#rvM').value.trim(); if(!v){ $('#rvE').textContent='Įvesk koordinatę arba pasirink žemėlapyje'; return; } const r=pv(); if(!r) return; set(r); closeDlg(); rvShow(g); };
     $('#rvMap').onclick=()=>{ const nm=$('#rvN').value.trim(); closeDlg(); startPick({name:`${GNk[g]} susirinkimo vieta`, cb:ll=>{ G_.rv={lat:ll.lat,lon:ll.lon,name:nm}; alSave(); rvShow(g); }}); };
     $('#rvGps').onclick=()=>{ const nm=$('#rvN').value.trim(); const done=p=>{ G_.rv={lat:p.lat,lon:p.lon,name:nm}; alSave(); closeDlg(); rvShow(g); };
       if(gps) return done(gps); if(!navigator.geolocation) return $('#rvE').textContent='GPS nepasiekiamas';

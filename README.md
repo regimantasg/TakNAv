@@ -25,7 +25,7 @@ Ribojimai iPhone: nėra vibracijos priėjus tašką; ekrano neužgesimas gali ne
 - **Tikras APK**: kai programa jau pasiekiama per HTTPS, pwabuilder.com įvesk jos adresą → *Package for stores* → Android → atsisiųsk APK ir įdiek (leisk diegti iš nežinomų šaltinių).
 
 ## Skyrius, būrys ir aliarmas
-Nustatymai → **Skyrius ir būrys**: atskirai surašyk skyriaus ir būrio kontaktus (eilės tvarka, galima pasirinkti iš telefono kontaktų) ir jų **susirinkimo vietas** (MGRS, žemėlapyje arba pagal GPS).
+Nustatymai → **Skyrius ir būrys**: atskirai surašyk skyriaus ir būrio kontaktus (eilės tvarka, galima pasirinkti iš telefono kontaktų) ir jų **susirinkimo vietas** – MGRS arba WGS84 koordinatėmis (pvz. `54.68720, 25.27970` arba `54°41′14″N 25°16′47″E`), žemėlapyje arba pagal GPS. Rodomos abiem formatais.
 Raudonas varpelis dešinėje → pasirink **Skyrius** arba **Būrys** → skambinimo grandinė. Žalia vėliavėlė → **susirinkimo vieta** žemėlapyje su azimutu ir atstumu nuo tavęs. Aliarmo metu rodomas pirmas – **Skambinti** arba **SMS**; jei **Neatsiliepė**, rodomas kitas, jei **Atsiliepė** – grandinė perduota. Vardai ir numeriai saugomi tik telefone, niekur nesiunčiami ir neįeina į eksporto failus.
 
 ## Nuolaidos
