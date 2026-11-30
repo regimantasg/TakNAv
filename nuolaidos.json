@@ -1,8 +1,4 @@
 {
   "atnaujinta": "2026-12-01",
-  "nuolaidos": [
-    { "pavadinimas": "AIC 15%", "aprasymas": "Parodyti šaulio pažymėjimą", "kodas": "SAULYS10", "tipas": "code128" },
-    { "pavadinimas": "Parduotuvė X", "kodas": "567833", "tipas": "ean13" }
-    { "pavadinimas": "Artzena 10%" , "aprasymas": "Parodyti šaulio pažymėjimą", "kodas": "SAULYS10", "tipas": "code128" },
-    { "pavadinimas": "artzena.lt", "kodas": "LSS26", "tipas": "tekstas" }
-  ]
+  "nuolaidos": []
+}
