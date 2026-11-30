@@ -24,6 +24,9 @@ Ribojimai iPhone: nėra vibracijos priėjus tašką; ekrano neužgesimas gali ne
 - **Synology**: Web Station + savo domenas (DDNS) su Let's Encrypt sertifikatu, failus į `web/taknav/`. Reikia HTTPS – be jo GPS ir įdiegimas neveiks.
 - **Tikras APK**: kai programa jau pasiekiama per HTTPS, pwabuilder.com įvesk jos adresą → *Package for stores* → Android → atsisiųsk APK ir įdiek (leisk diegti iš nežinomų šaltinių).
 
+## Aliarmas
+Raudonas varpelio mygtukas dešinėje atidaro **skambinimo grandinę**. Kontaktuose surašyk šaulius ta tvarka, kuria turi skambinti (galima pasirinkti iš telefono kontaktų). Aliarmo metu rodomas pirmas – **Skambinti** arba **SMS**; jei **Neatsiliepė**, rodomas kitas, jei **Atsiliepė** – grandinė perduota. Vardai ir numeriai saugomi tik telefone, niekur nesiunčiami ir neįeina į eksporto failus.
+
 ## TacMed
 Viršuje esantis širdies mygtukas atidaro **TacMed** – taktinės pagalbos lauke (TFC) atmintinę pagal MARCH PAWS: kiekvienas etapas su veiksmais, kritiniais žingsniais (K) ir nuorodomis į JTS video bei įgūdžių korteles (nuorodos veikia tik su internetu, pati atmintinė – ir be jo). „← TakNav“ grąžina į žemėlapį.
 

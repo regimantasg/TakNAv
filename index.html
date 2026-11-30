@@ -92,6 +92,32 @@ tr.me td{color:#3ccf6a}.alt{font-size:12px;color:var(--mut);font-weight:400;marg
 .note{font-size:13px;color:var(--mut)}.err{color:var(--bad);font-size:14px;min-height:20px}.okc{color:var(--ok)}
 .prev{background:#141a12;border-radius:10px;padding:10px 12px;font-size:17px;font-weight:600;min-height:44px}
 #geo{position:fixed;inset:0;background:#10150e;z-index:10;display:flex;flex-direction:column}
+#fab #bAlarm{background:#b4161b;border-color:#e2333a;color:#fff}
+#al{position:fixed;inset:0;background:var(--bg);z-index:11;display:flex;flex-direction:column}
+#alH{display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 6px) 8px 6px;background:#5c0f12}
+#alH h2{flex:1;margin:0;font-size:19px}
+#alH button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+#alB{flex:1;overflow:auto;padding:14px 14px calc(var(--sb) + 20px);max-width:560px;width:100%;margin:0 auto}
+.alcur{background:var(--pn);border:2px solid #e2333a;border-radius:16px;padding:16px;text-align:center}
+.alcur .who{font-size:28px;font-weight:700;line-height:1.15;margin:4px 0}
+.alcur .num{font-size:22px;color:var(--mut);letter-spacing:.03em;white-space:nowrap}
+.alcur .pos{font-size:14px;color:var(--mut)}
+a.call{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;margin-top:14px;border-radius:14px;background:#16a34a;color:#fff;font-size:22px;font-weight:700;text-decoration:none}
+a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);text-decoration:none}
+.alres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.alres button{min-height:56px;font-weight:600}
+.alres .yes{background:#1f5f33;border-color:#2f8a4b}.alres .no{background:#7a3a12;border-color:#b5561b}
+.alist{list-style:none;margin:16px 0 0;padding:0}
+.alist li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.alist .n{width:28px;height:28px;border-radius:50%;background:var(--pn2);display:grid;place-items:center;font-size:14px;flex:none}
+.alist .t{flex:1}.alist .t div:last-child{font-size:13px;color:var(--mut)}
+.alist li.on .n{background:#e2333a;color:#fff}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;white-space:nowrap;background:var(--pn2);color:var(--mut)}
+.chip.no{background:#4a2a12;color:#ffb27a}.chip.yes{background:#173d23;color:#7fe0a0}
+.alist button{min-width:40px;padding:0 8px}
+.alist li{gap:5px}
+.alist .t div:last-child{white-space:nowrap}
+.alinfo{font-size:13px;color:var(--mut);margin-top:14px}
 #geo[hidden]{display:none}
 #geoH{display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 6px) 8px 6px;background:var(--pn)}
 #geoH h2{flex:1;margin:0;font-size:17px}
@@ -120,6 +146,7 @@ tr.me td{color:#3ccf6a}.alt{font-size:12px;color:var(--mut);font-weight:400;marg
 </header>
 
 <div id="fab">
+  <button id="bAlarm" aria-label="Aliarmas – skambinimo grandinė"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M2 4l2 2M22 4l-2 2"/></svg></button>
   <button id="bZi" aria-label="Priartinti">+</button>
   <button id="bZo" aria-label="Atitolinti">−</button>
   <button id="bGps" aria-label="Mano vieta"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -159,6 +186,11 @@ tr.me td{color:#3ccf6a}.alt{font-size:12px;color:var(--mut);font-weight:400;marg
   </div>
 </div>
 
+<div id="al" hidden>
+  <div id="alH"><h2 id="alT">Aliarmas</h2><button id="alEdit">Kontaktai</button><button id="alX" aria-label="Uždaryti">✕</button></div>
+  <div id="alB"></div>
+</div>
+
 <div id="dlg" hidden><div id="dlgW"><h2><span id="dlgT"></span><button id="dlgX" aria-label="Uždaryti">✕</button></h2><div id="dlgB"></div></div></div>
 <div id="toast" hidden></div>
 
@@ -167,7 +199,7 @@ tr.me td{color:#3ccf6a}.alt{font-size:12px;color:var(--mut);font-weight:400;marg
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const G = GEO, D = G.D, VERSION='2026-12-01 · v14';
+const G = GEO, D = G.D, VERSION='2026-12-01 · v15';
 
 /* ---------- Būsena ---------- */
 const SOURCES = {
@@ -918,12 +950,71 @@ async function buildWarp(interactive){
   tac={cv:oc,X0,Y0,X1:X0+ow/ppu,Y1:Y0+oh/ppu}; render(); return true;
 }
 
+/* ---------- Aliarmas: skambinimo grandinė (kontaktai saugomi TIK šiame telefone) ---------- */
+let AL={list:[], sms:'ALIARMAS. Skambink kitam pagal grandinę.', st:{}, cur:0, started:null}, alView='run';
+const alSave=()=>DB.set('alarm',AL);
+const telHref=n=>'tel:'+String(n).replace(/[^\d+]/g,'');
+const smsHref=(n,b)=>{ const num=String(n).replace(/[^\d+]/g,''), ios=/iPad|iPhone|iPod/.test(navigator.userAgent); return `sms:${num}${ios?'&':'?'}body=${encodeURIComponent(b||'')}`; };
+const hm=t=>{ const d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+function alOpen(){ $('#al').hidden=false; alView=AL.list.length?'run':'edit'; if(alView==='run'&&!AL.started){ AL.started=Date.now(); alSave(); } alRender(); }
+function alNextFrom(i){ for(let k=i;k<AL.list.length;k++){ const s=AL.st[AL.list[k].id]; if(!s||s.s!=='no') return k; } return -1; }
+function alRender(){
+  const b=$('#alB'); $('#alEdit').textContent=alView==='run'?'Kontaktai':'← Aliarmas'; $('#alT').textContent=alView==='run'?'Aliarmas':'Grandinės kontaktai';
+  $('#alEdit').hidden=alView==='edit'&&!AL.list.length;
+  if(alView==='edit'){
+    const pick=('contacts' in navigator)&&('select' in navigator.contacts);
+    b.innerHTML=`<p class="note" style="font-size:15px">Surašyk šaulius ta tvarka, kuria turi jiems skambinti. Jei pirmas neatsiliepia, rodomas kitas.</p>
+     <ul class="alist">${AL.list.map((c,i)=>`<li><span class="n">${i+1}</span><div class="t"><div><b>${esc(c.name)}</b></div><div>${esc(c.phone)}</div></div>
+       <button data-x="up" data-i="${i}" aria-label="Aukštyn" ${i?'':'disabled'}>↑</button><button data-x="dn" data-i="${i}" aria-label="Žemyn" ${i<AL.list.length-1?'':'disabled'}>↓</button><button data-x="ed" data-i="${i}" aria-label="Taisyti">✎</button><button data-x="del" data-i="${i}" aria-label="Ištrinti">✕</button></li>`).join('')}</ul>
+     ${AL.list.length?'':'<div class="empty">Kontaktų dar nėra.</div>'}
+     <div class="f"><label for="acN">Vardas, pavardė</label><input id="acN" maxlength="40" autocomplete="off"></div>
+     <div class="f"><label for="acP">Telefono numeris</label><input id="acP" type="tel" inputmode="tel" maxlength="20" placeholder="+370 6xx xxxxx" autocomplete="off"></div>
+     <div class="err" id="acE"></div>
+     <div class="row"><button id="acAdd" class="pri">+ Pridėti</button>${pick?'<button id="acPick">Iš telefono kontaktų</button>':''}</div>
+     <div class="f" style="margin-top:20px"><label for="acS">SMS tekstas (jei renkiesi SMS)</label><input id="acS" maxlength="160" value="${esc(AL.sms)}"></div>
+     <p class="alinfo">🔒 Vardai ir numeriai saugomi tik šiame telefone. Programėlė jų niekur nesiunčia, nėra jų ir eksporto failuose. Skambinant numeris perduodamas tik telefono skambinimo programai.</p>`;
+    return;
+  }
+  if(!AL.list.length){ alView='edit'; return alRender(); }
+  const i=AL.cur; const all=AL.list.length, c=AL.list[i];
+  const answered=AL.list.find(x=>AL.st[x.id]&&AL.st[x.id].s==='yes');
+  let top;
+  if(i<0||!c){ top=answered?`<div class="alcur" style="border-color:#2f8a4b"><div class="who">Grandinė perduota ✓</div><div class="num">${esc(answered.name)} atsiliepė ${hm(AL.st[answered.id].t)}</div></div>`
+      :`<div class="alcur"><div class="who">Niekas neatsiliepė</div><div class="num">Pranešk vadui ir bandyk iš naujo</div><div class="alres" style="grid-template-columns:1fr"><button id="alAgain" class="pri">Kartoti nuo pradžių</button></div></div>`; }
+  else top=`<div class="alcur"><div class="pos">Skambink · ${i+1} iš ${all}</div><div class="who">${esc(c.name)}</div><div class="num">${esc(c.phone)}</div>
+     <a class="call" href="${esc(telHref(c.phone))}">📞 Skambinti</a><a class="sms" href="${esc(smsHref(c.phone,AL.sms))}">SMS</a>
+     <div class="alres"><button class="yes" id="alYes">Atsiliepė</button><button class="no" id="alNo">Neatsiliepė → kitas</button></div></div>`;
+  b.innerHTML=top+`<ul class="alist">${AL.list.map((x,k)=>{ const s=AL.st[x.id]; return `<li class="${k===i?'on':''}" data-k="${k}"><span class="n">${k+1}</span><div class="t"><div><b>${esc(x.name)}</b></div><div>${esc(x.phone)}</div></div>${s?`<span class="chip ${s.s}">${s.s==='yes'?'atsiliepė':'neatsiliepė'} ${hm(s.t)}</span>`:'<span class="chip">laukia</span>'}</li>`; }).join('')}</ul>
+   <p class="alinfo">Aliarmas pradėtas ${AL.started?hm(AL.started):'—'}. Bakstelėk bet kurį šaulį, kad skambintum jam.</p>
+   <div class="row"><button id="alReset">Naujas aliarmas (išvalyti žymes)</button></div>`;
+}
+$('#alB').addEventListener('click',async e=>{
+  const t=e.target, x=t.dataset.x, i=+t.dataset.i;
+  if(x==='up'||x==='dn'){ const j=x==='up'?i-1:i+1; [AL.list[i],AL.list[j]]=[AL.list[j],AL.list[i]]; alSave(); return alRender(); }
+  if(x==='del'){ if(!t.dataset.c){ t.dataset.c=1; t.textContent='?'; return; } AL.list.splice(i,1); AL.cur=0; alSave(); return alRender(); }
+  if(x==='ed'){ const c=AL.list[i]; AL.list.splice(i,1); alSave(); alRender(); $('#acN').value=c.name; $('#acP').value=c.phone; $('#acN').focus(); return; }
+  if(t.id==='acAdd'){ const n=$('#acN').value.trim(), ph=$('#acP').value.trim(); if(!n||ph.replace(/[^\d]/g,'').length<6){ $('#acE').textContent='Įvesk vardą ir telefono numerį'; return; }
+    AL.list.push({id:uid(),name:n,phone:ph}); alSave(); alRender(); setTimeout(()=>$('#acN').focus(),30); return; }
+  if(t.id==='acPick'){ try{ const r=await navigator.contacts.select(['name','tel'],{multiple:true}); for(const c of r){ const ph=(c.tel||[])[0]; if(ph) AL.list.push({id:uid(),name:(c.name||[])[0]||ph,phone:ph}); } alSave(); alRender(); }catch(_){ } return; }
+  if(t.id==='alYes'||t.id==='alNo'){ const c=AL.list[AL.cur]; AL.st[c.id]={s:t.id==='alYes'?'yes':'no',t:Date.now()};
+    AL.cur = t.id==='alYes' ? -1 : alNextFrom(AL.cur+1); alSave(); return alRender(); }
+  if(t.id==='alAgain'){ AL.st={}; AL.cur=0; alSave(); return alRender(); }
+  if(t.id==='alReset'){ if(!t.dataset.c){ t.dataset.c=1; t.textContent='Tikrai išvalyti žymes?'; return; } AL.st={}; AL.cur=0; AL.started=Date.now(); alSave(); return alRender(); }
+  const li=t.closest('li[data-k]'); if(li&&alView==='run'){ AL.cur=+li.dataset.k; alSave(); alRender(); window.scrollTo(0,0); }
+});
+$('#alB').addEventListener('change',e=>{ if(e.target.id==='acS'){ AL.sms=e.target.value; alSave(); } });
+$('#alB').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='acN'||e.target.id==='acP')){ e.preventDefault(); $('#acAdd').click(); } });
+$('#bAlarm').onclick=alOpen;
+$('#alX').onclick=()=>{ $('#al').hidden=true; };
+$('#alEdit').onclick=()=>{ alView=alView==='run'?'edit':'run'; if(alView==='run'){ if(AL.cur>=AL.list.length) AL.cur=0; if(!AL.started){ AL.started=Date.now(); alSave(); } } alRender(); };
+
 /* ---------- Paleidimas ---------- */
 addEventListener('resize',resize);
 (async()=>{
   if(location.protocol==='file:') S.base='sat';
   const st=await DB.get('state'); if(st){ Object.assign(S,st.S||{}); points=st.points||[]; route=st.route||[]; ctrl=st.ctrl||[]; mapId=st.mapId||null; alts=st.alts||[]; routeId=st.routeId||null; routeName=st.routeName||''; if(st.view) view=st.view; }
   if(location.protocol==='file:' && (S.base==='osm'||S.base==='topo')) S.base='sat';
+  const al=await DB.get('alarm'); if(al) AL=Object.assign(AL,al);
   syncBtns(); resize(); renderList();
   const img=await DB.get('img'); if(img){ try{ await setImg(img,true); if(ctrl.length>=3 && await buildWarp(false)){ const ms=await listMaps(); if(!ms.some(x=>x.id===mapId)){ mapId=null; await saveMap(); } } syncBtns(); }catch(_){} }
   if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
