@@ -1,7 +1,4 @@
 {
   "atnaujinta": "2026-12-01",
-  "nuolaidos": [
-    { "pavadinimas": "AIC 15%", "aprasymas": "Parodyti šaulio pažymėjimą", "kodas": "SAULYS15", "tipas": "code128" },
-    { "pavadinimas": "Parduotuvė X", "kodas": "567833", "tipas": "ean13" }
-  ]
+  "nuolaidos": []
 }
