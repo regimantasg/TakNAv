@@ -20,6 +20,9 @@ Svarbu: GPS veikia, kol programa atidaryta ekrane. Įjungus GPS ekranas nebeužg
 - **Synology**: Web Station + savo domenas (DDNS) su Let's Encrypt sertifikatu, failus į `web/taknav/`. Reikia HTTPS – be jo GPS ir įdiegimas neveiks.
 - **Tikras APK**: kai programa jau pasiekiama per HTTPS, pwabuilder.com įvesk jos adresą → *Package for stores* → Android → atsisiųsk APK ir įdiek (leisk diegti iš nežinomų šaltinių).
 
+## TacMed
+Viršuje esantis širdies mygtukas atidaro **TacMed** – taktinės pagalbos lauke (TFC) atmintinę pagal MARCH PAWS: kiekvienas etapas su veiksmais, kritiniais žingsniais (K) ir nuorodomis į JTS video bei įgūdžių korteles (nuorodos veikia tik su internetu, pati atmintinė – ir be jo). „← TakNav“ grąžina į žemėlapį.
+
 ## Pririšti žemėlapiai
 Kiekvienas pririštas žemėlapis išsaugomas automatiškai (Sluoksniai → **Mano žemėlapiai** arba pririšimo lange). Ten galima pervadinti, atidaryti, ištrinti ir **⇩ eksportuoti** – failas `.taknav.json` turi nuotrauką ir pririšimą. Taip žemėlapį pririši kompiuteryje, o telefone **Įkelti failą**.
 

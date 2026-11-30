@@ -31,7 +31,8 @@ header{position:fixed;top:0;left:0;right:0;padding:calc(var(--st) + 6px) 8px 6px
 #ro{flex:1;text-align:center;line-height:1.15}
 #roM{font-size:20px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
 #roS{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header button{width:44px;padding:0;display:grid;place-items:center}
+header button,#bMed{width:44px;padding:0;display:grid;place-items:center}
+#bMed{min-height:44px;border-radius:10px;border:1px solid #7a2a2a;background:#3a1f1c;color:#ffb4a8}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #xh{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:2}
 #fab{position:fixed;right:8px;top:calc(var(--st) + 70px);display:flex;flex-direction:column;gap:8px;z-index:4}
@@ -112,6 +113,7 @@ tr.me td{color:#3ccf6a}.alt{font-size:12px;color:var(--mut);font-weight:400;marg
 <header>
   <button id="bLayers" aria-label="Sluoksniai"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5zM2 13l10 5 10-5M2 18l10 5 10-5"/></svg></button>
   <div id="ro"><div id="roM">—</div><div id="roS">Kryžiukas – ekrano centras</div></div>
+  <a id="bMed" href="tacmed.html" aria-label="TacMed – taktinės medicinos atmintinė"><svg class="i" viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/><path d="M3 12h4l2-3 3 6 2-3h7"/></svg></a>
   <button id="bSet" aria-label="Nustatymai"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
@@ -163,7 +165,7 @@ tr.me td{color:#3ccf6a}.alt{font-size:12px;color:var(--mut);font-weight:400;marg
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const G = GEO, D = G.D, VERSION='2026-11-30 · v11';
+const G = GEO, D = G.D, VERSION='2026-11-30 · v12';
 
 /* ---------- Būsena ---------- */
 const SOURCES = {

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TacMed · TakNav</title>
+<meta name="theme-color" content="#34402a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lauko kortelė – trumpa, aiški, be triukšmo, kaip TCCC kortelė kišenėje
+   IDEA: laminuota žalia lauko kortelė su raudona turniketo juosta ir vertinimo lapu
+   PICTURE: didelė kiekvienos fazės iliustracija viršuje, raidžių juosta po ja
+   COLOUR and TYPE: alyvinė žalia #34402a dominuoja, kortelės baltumas, turniketo raudona #c8102e akcentas; Barlow Condensed + Barlow
+   LAYOUT: viena kolona iki 900px, telefonui pirmiausia; testo režime lentelė su didelėmis atlikta/neatlikta mygtukais */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0e6,#12160e);--card:light-dark(#ffffff,#1c2216);--ink:light-dark(#151a10,#e9ecdf);
+--mute:light-dark(#5b6450,#a3ad94);--line:light-dark(#d5d9c8,#2f3826);
+--ol:light-dark(#34402a,#3d4b30);--ol2:light-dark(#4d5c3d,#5a6c47);--sand:light-dark(#d9cfa8,#b8ad84);
+--red:#c8102e;--ok:light-dark(#2f7a3a,#5cbf6a);--skin:light-dark(#e6c7a6,#c9a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",Barlow,system-ui,sans-serif;letter-spacing:.01em}
+header{background:var(--ol);color:#f2f4ea;padding:calc(env(safe-area-inset-top,0px) + 12px) max(4vw,14px) 14px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font:700 18px "Barlow Condensed","Arial Narrow",system-ui,sans-serif,system-ui,sans-serif}
+.top{justify-content:flex-start!important}
+.top{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:800}
+h1 small{display:block;font:500 14px Barlow,system-ui,sans-serif;opacity:.8;margin-top:2px}
+.tabs{max-width:900px;margin:12px auto 0;display:flex;gap:4px}
+.tabs button{flex:1;border:0;padding:12px 8px;min-height:46px;font:700 18px "Barlow Condensed","Arial Narrow",system-ui,sans-serif;background:transparent;color:#dfe4d2;border-radius:10px 10px 0 0;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:900px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.strip button{flex:none;scroll-snap-align:start;min-width:48px;height:52px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:800 22px "Barlow Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer;padding:0 10px;position:relative}
+.strip button.on{background:var(--ol);border-color:var(--ol);color:#fff}
+.strip button.done::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.strip button.bad::after{background:var(--red)}
+.strip .grp{align-self:center;width:2px;height:30px;background:var(--line);flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pic{background:var(--ol);position:relative;aspect-ratio:16/9;max-height:360px;width:100%}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pic .tag{position:absolute;left:16px;top:12px;color:#fff;font:800 clamp(44px,10vw,72px)/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.body{padding:18px clamp(14px,3vw,26px) 22px}
+.body h2{margin:0 0 4px;font-size:30px;line-height:1.05}
+.lead{color:var(--mute);margin:0 0 14px;max-width:65ch}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--sand);color:#1d2214;display:grid;place-items:center;font:700 16px "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+.k{font:800 14px "Barlow Condensed","Arial Narrow",system-ui,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.hint{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.nav{display:flex;gap:10px;margin-top:16px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--ol);background:var(--card);font:700 18px "Barlow Condensed","Arial Narrow",system-ui,sans-serif;cursor:pointer}
+.btn.pri{background:var(--ol);color:#fff}
+button:disabled{opacity:.4}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.nav .btn{flex:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:10px 0 0}
+.mh{margin:18px 0 8px;font-size:22px}
+.links{display:grid;gap:8px}
+.lk{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;min-height:56px;border:2px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.lk:hover{border-color:var(--ol2)}
+.lk b{display:block;font-weight:600;line-height:1.3}.lk small{color:var(--mute);font-size:13px}
+.ic{width:48px;height:40px;border-radius:8px;display:grid;place-items:center;background:var(--ol);color:#fff;font:800 15px "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+.ic.vid{background:var(--red);font-size:18px}
+/* testas */
+.bar{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:sticky;top:0;z-index:5;margin-bottom:12px}
+.clock{font:800 30px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:4.2ch}
+.meter{flex:1 1 60px;height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.sec{margin:16px 0 0}
+.sec h3{margin:0;padding:8px 12px;background:var(--ol);color:#fff;font-size:22px;border-radius:12px 12px 0 0;display:flex;justify-content:space-between;align-items:center}
+.sec h3 span{font:500 14px Barlow,system-ui,sans-serif;opacity:.85}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-top:0}
+.row:last-child{border-radius:0 0 12px 12px}
+.row.isk{box-shadow:inset 4px 0 0 var(--red)}
+.row p{margin:0}
+.tg{display:flex;gap:6px}
+.tg button{width:52px;height:46px;border-radius:10px;border:2px solid var(--line);background:transparent;cursor:pointer;font:800 20px "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+.tg .y[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.tg .n[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.who{display:grid;gap:6px;margin:18px 0 0}
+.who input{font:16px Barlow,system-ui,sans-serif;min-height:48px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.res{margin-top:18px;border-radius:16px;padding:18px;border:2px solid var(--line);background:var(--card)}
+.res.pass{border-color:var(--ok)}.res.fail{border-color:var(--red)}
+.res h2{margin:0;font-size:36px;line-height:1}
+.res.pass h2{color:var(--ok)}.res.fail h2{color:var(--red)}
+.res ul{margin:8px 0 0;padding-left:20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:20}
+.overlay.on{display:grid}
+.dlg{background:var(--card);border-radius:16px;padding:20px;max-width:380px;width:100%}
+.dlg h3{margin:0 0 8px;font-size:24px}
+@media(max-width:600px){.tg button{width:46px}.row{padding:10px}.body h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+svg .pulse{animation:pl 1.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pl{50%{transform:scale(1.12)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><a class="back" href="./" aria-label="Grįžti į TakNav žemėlapį">← TakNav</a><h1>TacMed · MARCH PAWS<small>Taktinė pagalba lauke (TFC) – atmintinė</small></h1></div>
+</header>
+<main>
+ <section id="learn">
+  <div class="strip" id="strip" aria-label="Fazės"></div>
+  <article class="card">
+   <div class="pic" id="pic"></div>
+   <div class="body">
+    <h2 id="ph"></h2>
+    <p class="lead" id="pl"></p>
+    <ol class="steps" id="steps"></ol>
+    <div id="media"></div>
+    <div class="legend"><span><span class="k">K</span> kritinis veiksmas – praleisti negalima</span></div>
+    <div class="nav"><button class="btn" id="prev">← Atgal</button><button class="btn pri" id="next">Toliau →</button></div>
+   </div>
+  </article>
+ </section>
+
+ <p class="note">Seka perkelta iš TFC testo lapo. Nuorodos į video ir PDF veikia tik su internetu. Vaizdinė medžiaga – JAV Joint Trauma System (Deployed Medicine) įgūdžių kortelės ir video; tccc.org.ua – jų veidrodis su vertimais į ukrainiečių kalbą. Paaiškinimai – trumpos atmintinės, jos nepakeičia instruktoriaus mokymo ir galiojančių TCCC gairių.</p>
+</main>
+
+</div>
+
+<script>
+{
+const P=[
+{id:'tfc',l:'TFC',n:'Pasirengimas',d:'Pirmiausia saugumas: apsaugok save ir suželtąjį, įvertink sąmonę.',s:[
+['Užtikrinti 360° saugą.',0,'Apsidairyk aplink – grėsmė dar gali būti šalia.'],
+['Kalbėti su sužeistuoju. Nustatyti AVPU.',0,'A – budrus, V – reaguoja į balsą, P – reaguoja į skausmą, U – nereaguoja.'],
+['Jei sutrikusi psichinė būklė, paimti iš sužeistojo ginklus, sprogmenis ir ryšio priemones.',1,'']]},
+{id:'m',l:'M',n:'Masyvus kraujavimas',d:'Sustabdyk gyvybei pavojingą kraujavimą – tai greičiausia išvengiama mirties priežastis.',s:[
+['Patikrinti anksčiau uždėtus turniketus.',1,'Ar priveržtas, ar kraujavimas sustojo.'],
+['Atlikti kraujo apčiuopą ieškant masyvaus kraujavimo (blood sweep).',1,'Rankomis perbrauk galūnes, kirkšnis, pažastis, kaklą.'],
+['Uždėti turniketą.',1,'5–8 cm virš žaizdos, ne ant sąnario; priveržti, kol sustoja kraujavimas.'],
+['Tamponuoti žaizdą jungties vietoje (neatleisti spaudimo, palaikyti 3 min., uždėti spaudžiamąjį tvarstį).',1,'Kirkšnis, pažastis, kaklas – kur turniketo uždėti negalima.']]},
+{id:'a',l:'A',n:'Kvėpavimo takai',d:'Atverk ir išlaikyk kvėpavimo takus.',s:[
+['Atverti kvėpavimo takus (atlošti galvą ir atverti burną arba ištumti žandikaulį).',1,''],
+['Patikrinti, ar kvėpavimo takuose nėra matomų svetimkūnių.',0,''],
+['Patikrinti, ar kvėpuoja (matau, girdžiu, jaučiu).',1,''],
+['Įvesti nazofaringinį vamzdelį (lubrikuoti, atlenkti nosį, įvesti į dešiniąją šnervę sukimo būdu).',0,'Nuožulni pusė – į nosies pertvarą.'],
+['Jei negalima įvesti nazofaringinio (kaukolės pamato lūžiai arba nudegę kvėpavimo takai), guldyti į stabilią šoninę padėtį.',0,'']]},
+{id:'r',l:'R',n:'Kvėpavimas',d:'Apžiūrėk krūtinę ir nugarą, užsandarink skvarbias žaizdas.',s:[
+['Apnuoginti viršutinę kūno dalį.',0,''],
+['Atlikti detalią „dėžutės“ apžiūrą iš priekio, esant žaizdai ją užklijuoti okliuziniu tvarsčiu.',1,'„Dėžutė“ – nuo raktikaulių iki bambos, tarp pažastų linijų.'],
+['Paversti sužeistąjį ant šono.',0,''],
+['Galima pakišti neštuvus.',0,''],
+['Atlikti detalią „dėžutės“ apžiūrą iš nugaros, esant žaizdai ją užklijuoti okliuziniu tvarsčiu.',1,''],
+['Atvertus sužeistąjį, patikrinti turniketus ir nazofaringinį vamzdelį.',1,'Vartant jie galėjo pasislinkti.'],
+['Skaičiuoti kvėpavimo dažnį (10–30 k./min).',0,'Skaičiuok 15 s ir daugink iš 4.']]},
+{id:'c',l:'C',n:'Kraujotaka',d:'Įvertink šoką ir stabilizuok sužeistąjį evakuacijai.',s:[
+['Apnuoginti kūną.',0,''],
+['Ieškoti lūžių.',0,''],
+['Imobilizuoti dubenį, jei reikia.',0,''],
+['Matuoti pulsą (mažiau kaip 120 k./min).',0,'Radialinis pulsas apčiuopiamas – geras ženklas.'],
+['Nustatyti AVPU ir šoko požymius, atlikti TQ konversiją ir nuleidimą.',0,''],
+['Galima kviesti MEDEVAC, nes būklė stabilizuota.',0,'']]},
+{id:'h',l:'H',n:'Hipotermija',d:'Net vasarą kraujuojantis sužeistasis greitai šąla – šaltis blogina krešėjimą.',s:[
+['Apsaugoti nuo hipotermijos.',1,'Izoliuok nuo žemės, apklok, uždenk galvą.']]},
+{id:'p',l:'P',n:'Skausmas',d:'Pain – skausmo malšinimas.',s:[['Jei sąmoningas, duoti nuskausminamųjų.',0,'']]},
+{id:'a2',l:'A',n:'Antibiotikai',d:'Antibiotics – infekcijos prevencija.',s:[['Jei sąmoningas, duoti antibiotikų.',0,'']]},
+{id:'w',l:'W',n:'Žaizdos',d:'Wounds – likusių žaizdų sutvarkymas.',s:[
+['Sutvarstyti visas atviras žaizdas arba, jei nespėjome, daryti TQ konversiją ir nuleidimą.',1,''],
+['Tvarkyti žarnas, nudegimus ir kt.',0,'']]},
+{id:'s',l:'S',n:'Įtvarai',d:'Splint – imobilizacija.',s:[['Imobilizuoti lūžius ir įstrigusius svetimkūnius.',0,'Svetimkūnio netraukti – įtvirtinti vietoje.']]}
+];
+const V={
+tfc:[['Video','TCCC ASM kursas – visa medžiaga ir video','tccc.org.ua (JTS)','https://tccc.org.ua/en/collection/course-tccc-asm'],['Video','Deployed Medicine – oficialūs TCCC video','deployedmedicine.com','https://www.deployedmedicine.com']],
+m:[['PDF','Turniketo uždėjimas – įgūdžių kortelės su paveikslėliais','JTS skill cards','https://tccc.org.ua/files/downloads/skill_cards_1_eng.pdf'],['PDF','Dviem rankom (ratchet) turniketas TFC fazėje','JTS CLS kortelė','https://tccc.org.ua/files/downloads/cls-skill-card-6-2-two-handed-ratchet-tq-tfc-en.pdf'],['PDF','Žaizdos tamponavimas ir spaudžiamasis tvarstis','JTS kortelė 10','https://tccc.org.ua/en/guide/skill-card-wound-packing-and-pressure-bandage-cpp'],['PDF','Kirkšnies (jungties) kraujavimo stabdymas','JTS CLS kortelė','https://indico.un.org/event/1001366/attachments/686/2293/05%20JHC.pdf']],
+a:[['Video','Galvos atlošimas, žandikaulio ištūmimas, NPA įvedimas (video 7.1–7.2)','JTS 7 modulis','https://tccc.org.ua/en/guide/module-7-airway-management-in-tfc'],['PDF','Nazofaringinio vamzdelio įvedimas – vertinimo lapas','NAEMT','https://www.naemt.org/docs/default-source/education-documents/tccc/tccc-updates_092017/tccc-mp-curriculum-1708/06-skill-sheets/2-nasopharyngeal-airway-skill-sheet.pdf?sfvrsn=2']],
+r:[['Video','Krūtinės trauma ir okliuzinis tvarstis (video 4.1–4.2)','tccc.org.ua (JTS)','https://tccc.org.ua/en/guide/tfc-respiration-chest-trauma'],['PDF','Okliuzinio (vented chest seal) tvarsčio kortelė','JTS kortelė','https://tccc.org.ua/files/downloads/skill-card-chest-seal-en.pdf']],
+c:[['PDF','Turniketo konversija','JTS kortelė','https://tccc.org.ua/files/downloads/skill-card-tourniquet-conversion-en.pdf'],['PDF','Dubens imobilizacija (PCD)','JTS kortelė','https://tccc.org.ua/files/downloads/skill-card-pelvic-compression-device-pcd-en.pdf'],['Video','Kraujotaka TFC – 9 modulis su video','tccc.org.ua (JTS)','https://tccc.org.ua/en/guide/module-09-circulation-hemorrhage-control-in-tfc-cmc']],
+h:[['Video','TFC: hipotermija (video)','tccc.org.ua (JTS)','https://tccc.org.ua/en/guide/tfc-hypothermia'],['PDF','Hipotermijos prevencija – kortelė','JTS kortelė','https://tccc.org.ua/files/downloads/skill-card-hypothermia-prevention-and-treatment-en.pdf']],
+p:[['Sąrašas','Visos JTS įgūdžių kortelės ir gairės','tccc.org.ua','https://tccc.org.ua/en/all-guide']],
+a2:[['Sąrašas','Visos JTS įgūdžių kortelės ir gairės','tccc.org.ua','https://tccc.org.ua/en/all-guide']],
+w:[['PDF','Žaizdos tamponavimas ir spaudžiamasis tvarstis','JTS kortelė 10','https://tccc.org.ua/en/guide/skill-card-wound-packing-and-pressure-bandage-cpp'],['PDF','Turniketo konversija','JTS kortelė','https://tccc.org.ua/files/downloads/skill-card-tourniquet-conversion-en.pdf']],
+s:[['Sąrašas','Įtvarų ir kitos įgūdžių kortelės','tccc.org.ua','https://tccc.org.ua/en/all-guide']]
+};
+
+/* ---- SVG ---- */
+const fig=(b)=>`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" role="img"><defs><radialGradient id="gl" cx=".7" cy=".3" r=".9"><stop offset="0" stop-color="#5a6c47"/><stop offset="1" stop-color="#2b3522"/></radialGradient><linearGradient id="foil" x1="0" x2="1"><stop offset="0" stop-color="#e8c14a"/><stop offset=".5" stop-color="#fff2b8"/><stop offset="1" stop-color="#c79a2a"/></linearGradient></defs><rect width="320" height="180" fill="url(#gl)"/><ellipse cx="200" cy="164" rx="110" ry="9" fill="#000" opacity=".22"/>${b}</svg>`;
+const SK='#e6c7a6',UN='#6f7d55',RD='#c8102e',WH='#f4f2ea';
+const person=(x,y)=>`<circle cx="${x}" cy="${y-48}" r="12" fill="${SK}"/><rect x="${x-14}" y="${y-34}" width="28" height="38" rx="10" fill="${UN}"/><rect x="${x-12}" y="${y+2}" width="10" height="30" rx="5" fill="#55623f"/><rect x="${x+2}" y="${y+2}" width="10" height="30" rx="5" fill="#55623f"/>`;
+const ART={
+tfc:fig(`<circle cx="210" cy="96" r="62" fill="none" stroke="${WH}" stroke-width="3" stroke-dasharray="10 8" opacity=".75"/>
+<path d="M268 80l6 12 8-11" fill="none" stroke="${WH}" stroke-width="3"/><path d="M152 112l-6-12-8 11" fill="none" stroke="${WH}" stroke-width="3"/>
+${person(210,118)}<text x="210" y="28" text-anchor="middle" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="800" font-size="20">360°</text>
+<g transform="translate(110 140)"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="${WH}"/><text x="0" y="5" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="800" font-size="14" fill="#2b3522">AVPU</text></g>`),
+m:fig(`<rect x="70" y="72" width="230" height="44" rx="22" fill="${SK}"/><rect x="70" y="72" width="230" height="10" rx="5" fill="#fff" opacity=".25"/>
+<rect x="150" y="66" width="26" height="56" rx="4" fill="#222"/><rect x="153" y="66" width="20" height="56" fill="#3a3a3a"/>
+<rect x="120" y="58" width="86" height="10" rx="5" fill="${RD}" transform="rotate(-18 163 63)"/><rect x="160" y="40" width="7" height="46" rx="3" fill="#111" transform="rotate(-30 163 63)"/>
+<path d="M250 94c0-8 7-15 7-15s7 7 7 15a7 7 0 01-14 0z" fill="${RD}" class="pulse"/><path d="M236 116q4 18 0 30" stroke="${RD}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>
+<text x="140" y="150" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="700" font-size="16">5–8 cm virš žaizdos</text>`),
+a:fig(`<path d="M150 150c-30 0-44-26-40-56 4-34 34-56 66-52 30 4 50 30 46 60l14 18-14 6 2 14c-2 8-10 10-18 8l-8 2z" fill="${SK}" transform="rotate(-14 170 100)"/>
+<path d="M210 70c20-6 38 6 46 22" fill="none" stroke="${WH}" stroke-width="3" stroke-dasharray="6 6"/><path d="M256 92l2-12-11 4" fill="none" stroke="${WH}" stroke-width="3"/>
+<path d="M232 106c-14 6-28 2-38 14-6 8-6 20 2 28" fill="none" stroke="#f0a640" stroke-width="7" stroke-linecap="round"/><circle cx="234" cy="105" r="8" fill="#f0a640"/>
+<text x="40" y="40" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="700" font-size="16">Galvą atlošti</text><text x="40" y="60" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="700" font-size="16">NPA – dešinė šnervė</text>`),
+r:fig(`<path d="M130 40h140q10 0 12 10l10 110H108l10-110q2-10 12-10z" fill="${SK}"/>
+<rect x="150" y="54" width="100" height="70" fill="none" stroke="${WH}" stroke-width="3" stroke-dasharray="7 6"/>
+<path d="M175 68c-14 4-18 30-14 46 8 4 18 2 22-6V72zM225 68c14 4 18 30 14 46-8 4-18 2-22-6V72z" fill="#d79b8a" opacity=".7" class="pulse"/>
+<rect x="196" y="84" width="38" height="38" rx="6" fill="#1b1b1b" opacity=".85"/><circle cx="215" cy="103" r="7" fill="#777"/><circle cx="215" cy="103" r="3" fill="${RD}"/>
+<text x="60" y="32" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="700" font-size="16">„Dėžutė“ priekyje ir nugaroje</text>
+<text x="40" y="168" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="700" font-size="16">10–30 k./min</text>`),
+c:fig(`<path d="M40 110h60l12-34 16 64 14-50 10 20h150" fill="none" stroke="${WH}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M232 50c-10-14-34-6-30 14 4 16 30 32 30 32s26-16 30-32c4-20-20-28-30-14z" fill="${RD}" class="pulse"/>
+<text x="232" y="138" text-anchor="middle" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="800" font-size="26">&lt; 120</text>
+<text x="232" y="156" text-anchor="middle" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="600" font-size="14">k./min</text>
+<g transform="translate(70 150)"><rect width="74" height="22" rx="11" fill="${WH}"/><text x="37" y="16" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="800" font-size="14" fill="#2b3522">MEDEVAC</text></g>`),
+h:fig(`<rect x="70" y="140" width="250" height="14" rx="4" fill="#3a4630"/>
+<path d="M78 136q10-40 50-44h150q24 2 26 22v22z" fill="url(#foil)"/><circle cx="96" cy="112" r="16" fill="${SK}"/><path d="M80 108q2-20 18-20 14 0 16 14" fill="#2f3a24"/>
+<path d="M140 102l20 30M190 98l20 34M240 98l20 34" stroke="#fff" stroke-width="3" opacity=".45"/>
+<text x="150" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="700" font-size="17">Izoliuoti · apkloti · galva</text>`),
+p:fig(`<g transform="rotate(-30 200 96)"><rect x="140" y="76" width="120" height="44" rx="22" fill="${WH}"/><path d="M200 76h38a22 22 0 010 44h-38z" fill="${RD}"/></g>
+<text x="70" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="800" font-size="34">P</text><text x="94" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="600" font-size="18">ain</text>`),
+a2:fig(`<path d="M210 40l50 18v36c0 34-26 52-50 60-24-8-50-26-50-60V58z" fill="${WH}"/><path d="M210 52l38 14v28c0 26-20 40-38 46z" fill="#d9dccd"/>
+<rect x="190" y="84" width="40" height="18" rx="9" fill="${RD}"/><rect x="210" y="84" width="20" height="18" rx="9" fill="#2f7a3a"/>
+<text x="70" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="800" font-size="34">A</text><text x="92" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="600" font-size="18">ntibiotics</text>`),
+w:fig(`<rect x="60" y="80" width="260" height="46" rx="23" fill="${SK}"/><rect x="150" y="76" width="70" height="54" rx="6" fill="${WH}"/><path d="M150 90h70M150 103h70M150 116h70" stroke="#cfcbbb" stroke-width="2"/>
+<rect x="166" y="94" width="38" height="18" fill="#f3d8d8"/><g transform="translate(262 50)"><circle r="20" fill="${WH}"/><circle r="7" fill="#cfcbbb"/></g>
+<text x="40" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="800" font-size="34">W</text><text x="68" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="600" font-size="18">ounds</text>`),
+s:fig(`<rect x="50" y="88" width="270" height="38" rx="19" fill="${SK}"/><rect x="70" y="76" width="220" height="10" rx="3" fill="#f0a640"/><rect x="70" y="128" width="220" height="10" rx="3" fill="#f0a640"/>
+${[100,170,240].map(x=>`<rect x="${x}" y="72" width="16" height="70" rx="3" fill="#2b2b2b"/>`).join('')}
+<text x="40" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="800" font-size="34">S</text><text x="60" y="44" fill="${WH}" font-family="Barlow Condensed, Arial Narrow, sans-serif","Arial Narrow",system-ui,sans-serif font-weight="600" font-size="18">plint</text>`)
+};
+
+/* ---- storage ---- */
+const LS={get(k,d){try{const v=localStorage.getItem('march:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('march:'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---- mokymas ---- */
+let cur=LS.get('cur',0);
+const strip=$('strip');
+function drawStrip(marks){
+ strip.innerHTML=P.map((p,i)=>(i===1||i===6?'<span class="grp"></span>':'')+`<button data-i="${i}" class="${i===cur?'on':''} ${marks?marks[i]||'':''}" aria-label="${p.n}">${p.l}</button>`).join('');
+}
+function learn(){
+ const p=P[cur];
+ drawStrip();
+ $('pic').innerHTML=ART[p.id]+`<span class="tag">${p.l}</span>`;
+ $('ph').textContent=p.n;$('pl').textContent=p.d;
+ $('steps').innerHTML=p.s.map(s=>`<li><div>${esc(s[0])}${s[2]?`<span class="hint">${esc(s[2])}</span>`:''}</div>${s[1]?'<span class="k">K</span>':'<span></span>'}</li>`).join('');
+ const v=V[p.id]||[];
+ $('media').innerHTML=v.length?`<h3 class="mh">Vaizdinė medžiaga</h3><div class="links">${v.map(x=>`<a class="lk" href="${esc(x[3])}" target="_blank" rel="noopener"><span class="ic ${x[0]==='Video'?'vid':''}">${x[0]==='Video'?'▶':x[0]==='PDF'?'PDF':'≡'}</span><span><b>${esc(x[1])}</b><small>${esc(x[2])} · atsidarys naujame lange</small></span></a>`).join('')}</div>`:'';
+ $('prev').disabled=cur===0;
+ $('next').textContent='Toliau →'; $('next').disabled=cur===P.length-1;
+ strip.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'});
+ LS.set('cur',cur);
+}
+strip.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;learn()});
+$('prev').onclick=()=>{if(cur>0){cur--;learn()}};
+$('next').onclick=()=>{if(cur<P.length-1){cur++;learn()}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+
+learn();
+}
+</script>
+</body>
+</html>
