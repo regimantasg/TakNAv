@@ -16,6 +16,10 @@ Taškai, maršrutai ir nuotraukos lieka tik telefone; repo yra tik programos kod
 
 Svarbu: GPS veikia, kol programa atidaryta ekrane. Įjungus GPS ekranas nebeužgęsta, bet užrakinus telefoną ar perjungus kitą programą vieta nebeatnaujinama.
 
+### iPhone (iOS)
+Atidaryk adresą **Safari** naršyklėje → **Bendrinti** (kvadratas su rodykle) → **Į pradžios ekraną** (Add to Home Screen) → **Pridėti**. Paleisk iš ikonos ir leisk vietą („Leisti naudojant programą“), o įjungus GPS – ir judesio/orientacijos jutiklius (kompasui).
+Ribojimai iPhone: nėra vibracijos priėjus tašką; ekrano neužgesimas gali neveikti senesnėse iOS versijose; failai (GPX, eksportai) išsaugomi į programą „Failai“.
+
 ### Kiti variantai
 - **Synology**: Web Station + savo domenas (DDNS) su Let's Encrypt sertifikatu, failus į `web/taknav/`. Reikia HTTPS – be jo GPS ir įdiegimas neveiks.
 - **Tikras APK**: kai programa jau pasiekiama per HTTPS, pwabuilder.com įvesk jos adresą → *Package for stores* → Android → atsisiųsk APK ir įdiek (leisk diegti iš nežinomų šaltinių).
