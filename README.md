@@ -26,7 +26,7 @@ Ribojimai iPhone: nėra vibracijos priėjus tašką; ekrano neužgesimas gali ne
 
 ## Skyrius, būrys ir aliarmas
 Nustatymai → **Skyrius ir būrys**: atskirai surašyk skyriaus ir būrio kontaktus (eilės tvarka, galima pasirinkti iš telefono kontaktų) ir jų **susirinkimo vietas** – MGRS arba WGS84 koordinatėmis (pvz. `54.68720, 25.27970` arba `54°41′14″N 25°16′47″E`), žemėlapyje arba pagal GPS. Rodomos abiem formatais.
-Raudonas varpelis dešinėje → pasirink **Skyrius** arba **Būrys** → skambinimo grandinė. Žalia vėliavėlė → **susirinkimo vieta** žemėlapyje su azimutu ir atstumu nuo tavęs. Aliarmo metu rodomas pirmas – **Skambinti** arba **SMS**; jei **Neatsiliepė**, rodomas kitas, jei **Atsiliepė** – grandinė perduota. Vardai ir numeriai saugomi tik telefone, niekur nesiunčiami ir neįeina į eksporto failus.
+Raudonas varpelis dešinėje → pasirink **Skyrius** arba **Būrys** → skambinimo grandinė. Susirinkimo vietos žemėlapyje **paslėptos**: kad jas įjungtum, **palaikyk vėliavėlės mygtuką 4 s** (mygtukas prisipildo žaliai). Tada vėliavėlė → **susirinkimo vieta** su azimutu ir atstumu nuo tavęs. Išjungti – vėl palaikyk 4 s arba meniu „Paslėpti“; uždarius programėlę vietos vėl paslepiamos. Aliarmo metu rodomas pirmas – **Skambinti** arba **SMS**; jei **Neatsiliepė**, rodomas kitas, jei **Atsiliepė** – grandinė perduota. Vardai ir numeriai saugomi tik telefone, niekur nesiunčiami ir neįeina į eksporto failus.
 
 ## Nuolaidos
 Geltonas pinigėlio mygtukas dešinėje → **Nuolaidos**: įrašyk pavadinimą (pvz. „AIC 10%“), aprašymą ir kodą – kaip tekstą, brūkšninį kodą (Code128 arba EAN-13) arba kortelės nuotrauką. Kasoje parodai ekraną. Saugoma tik telefone.
