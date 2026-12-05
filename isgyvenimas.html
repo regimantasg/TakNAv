@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Išgyvenimas · TakNav</title>
+<meta name="theme-color" content="#1b2318">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* Išgyvenimas bute be šildymo, vandens ir elektros – atmintinė, veikia be ryšio */
+:root{--bg:#1b2318;--pn:#232d1f;--pn2:#2c3827;--ln:#3d4a37;--ink:#eef2e8;--mut:#a7b29d;--acc:#ff6a2b;--warn:#ffb020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:3;background:#11170f;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-bottom:1px solid var(--ln)}
+.top{display:flex;gap:10px;align-items:center;max-width:820px;margin:0 auto}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+h1{margin:0;font-size:21px;line-height:1.1;flex:1}
+input{font:inherit;font-size:16px;width:100%;min-height:44px;margin-top:10px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);background:#141a12;color:var(--ink);max-width:820px;display:block;margin-left:auto;margin-right:auto}
+input:focus-visible,summary:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:820px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.intro{color:var(--mut);margin:4px 2px 12px;font-size:15px}
+details{background:var(--pn);border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;overflow:hidden}
+summary{min-height:52px;display:flex;align-items:center;gap:12px;padding:6px 14px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .n{flex:none;width:30px;height:30px;border-radius:8px;background:var(--pn2);border:1px solid var(--ln);display:grid;place-items:center;font-size:15px;color:var(--acc)}
+summary .t{flex:1}
+summary::after{content:"▾";color:var(--mut);transition:transform .15s}
+details[open] summary::after{transform:rotate(180deg)}
+.b{padding:2px 14px 12px}
+.b p.lead{margin:0 0 10px;color:var(--mut)}
+.it{border-top:1px solid var(--ln);padding:10px 0}
+.it:first-of-type{border-top:0}
+.it b{display:block;margin-bottom:2px;color:#fff}
+.it span{color:#d7ddcf}
+.key{background:rgba(255,106,43,.1);border-left:3px solid var(--acc);padding:8px 10px;border-radius:0 8px 8px 0;margin:4px 0 6px}
+.warn{background:rgba(255,176,32,.12);border-left:3px solid var(--warn);padding:8px 10px;border-radius:0 8px 8px 0;margin:4px 0 6px}
+mark{background:rgba(255,106,43,.35);color:inherit;border-radius:3px}
+.tools{display:flex;gap:8px;margin:0 0 10px}
+.tools button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
+.empty{color:var(--mut);padding:20px 4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="back" href="./">← TakNav</a><h1>Išgyvenimas</h1></div>
+  <input id="q" type="search" placeholder="Ieškoti, pvz. vanduo, tualetas, drėgmė" aria-label="Paieška">
+</header>
+<main>
+  <p class="intro">Bute be šildymo, vandens ir elektros – daugiaaukščiame name.</p>
+  <div class="tools"><button id="all">Išskleisti viską</button><button id="none">Suskleisti</button></div>
+  <div id="list"></div>
+  <p id="empty" class="empty" hidden>Nieko nerasta.</p>
+</main>
+<script>
+const S=[
+ {t:'Šilumos išsaugojimas',l:'Taisyklė „kambarys kambaryje“. Sienos greitai atšąla, viso buto be šildymo neapšildysi – mažink naudojamą erdvę.',i:[
+  ['Palapinė bute','Efektyviausias būdas. Pastatyk palapinę tiesiai ant lovos ar kilimo – viduje nuo kūno šilumos bus 5–7 °C šilčiau nei kambaryje. Galima pasidaryti ir iš plėvelės, antklodžių ar kilimų.','key'],
+  ['„Sumuštinio“ tipo lova','Šaltis skverbiasi iš apačios, todėl sluoksniuok: kartonas (daug sluoksnių) → kilimėlis arba porolonas → folijos izoliacija (sidabrine puse į viršų) → vilnonė antklodė. Tik tada gulkis.'],
+  ['Langų šiltinimas','Storos užuolaidos, antklodės arba termo plėvelė. Užsandarink plyšius, bet palik mikroventiliaciją, jei naudoji dujines plyteles ar degiklį.'],
+  ['Daugiasluoksniai drabužiai','Pagrindas – termo apatiniai. Toliau – flisas arba vilna. Viršutinis – neperpučiamas. Šildyk ne orą, o kūną.'],
+  ['„Miego kojinės“','Laikyk atskirą storų vilnonių kojinių porą TIK miegui. Niekada negulk su tais pačiais drabužiais, kuriais vaikščiojai dieną.']]},
+ {t:'Vanduo',l:'Daugiaaukščiai priklauso nuo elektrinių siurblių: nėra elektros – nėra vandens aukščiau 2–3 aukšto.',i:[
+  ['Būtina atsarga','Mažiausiai 3 l geriamojo vandens žmogui per parą + 5 l techninio.','key'],
+  ['Vandens kaupimas','Naudok kiekvieną progą parsinešti sniego.'],
+  ['Boileris','Techninį vandenį iš jo naudoti galima, bet pirmiausia užsuk vandens padavimo į butą čiaupą, kad vanduo negrįžtų į sistemą.'],
+  ['Logistika','Laikyk laiptinėje ar koridoriuje tuščias talpas. Į viršutinius aukštus vandenį nešk kuprine – ji tolygiai paskirsto svorį ant nugaros.']]},
+ {t:'Sanitarija',l:'Kritinis aspektas. Be centralizuoto vandens kanalizacija neveikia – sistema greitai užsikemša apatiniuose aukštuose.',i:[
+  ['Kanalizacija','Nesinaudok unitazu įprastai ir nešvaistyk vandens nuleidimui.','warn'],
+  ['„Sausas tualetas“','Ant unitazo uždėk tvirtą šiukšlių maišą, pritvirtink lipnia juosta. Po naudojimo įberk absorbento: pjuvenų, kačių kraiko ar suplėšyto popieriaus. Pravers ir kibiras su maišais ir užpildu.'],
+  ['Higiena','Drėgnos servetėlės (vaikiškos ir antibakterinės). Vienkartinis „sausasis dušas“, kurį naudoja kariškiai, tokiose situacijose – tikras išsigelbėjimas.']]},
+ {t:'Virtuvė ir saugumas',l:'Maisto gaminimas bute reikalauja ypatingo atsargumo.',i:[
+  ['Turistiniai degikliai','Dujų balionėliai patogūs, bet pavojingi. Niekada nepalik degiklio be priežiūros. Naudok tik gerai vėdinamoje patalpoje – smalkių (CO) pavojus.','warn'],
+  ['Termosas – pagrindinis įrenginys','Užkaitęs vandenį, iškart supilk į termosą – taupai kurą. Termose galima „virti“ košes: grikiai „išverda“ per ~2 valandas.','key'],
+  ['Lauko virtuvė','Jei yra galimybė, geriau gaminti lauke ant ugnies.']]},
+ {t:'Šviesa ir ryšys',l:'',i:[
+  ['Galvos žibintai','Daug patogesni už žvakes: laisvos rankos ir mažesnė gaisro rizika.'],
+  ['Powerbank’ai','Laikyk įrenginius įkrautus 100 %. Išjunk foninius atnaujinimus, sumažink ekrano ryškumą.'],
+  ['Radijas su baterijomis','Visiško „blackout“ metu tai gali būti vienintelis oficialios informacijos apie evakuaciją ar situaciją šaltinis.','key']]},
+ {t:'Drėgmė – pagrindinis priešas',l:'Bute atšalus, rasos taškas persikelia į vidų: kondensatas ant sienų, drėgnos antklodės. Drėgni audiniai šilumą praleidžia daug greičiau (vanduo – ~25 kartus greičiau nei oras), todėl greitai peršąlama. Didžiausia klaida – hermetiškai užklijuoti visas angas.',i:[
+  ['„Smūginis“ vėdinimas','Net per didžiausią šaltį kas kelias valandas visiškai atverk langus 2–3 minutėms. Išeis drėgnas oras, įeis sausas – jis įšyla greičiau.','key'],
+  ['Savadarbiai absorbentai','Kampuose pastatyk indus su druska, soda ar silikageliu (kačių kraiku). Jei įmanoma – pramoniniai drėgmės sugėrikliai.'],
+  ['Lovos higiena','Niekada negulk į miegmaišį ar po antklode su lauko drabužiais, ant kurių kondensatas. Miego drabužiai – visiškai sausi, dieną laikomi hermetiškame maiše.'],
+  ['Drabužių džiovinimas','Nedžiovink šlapių drabužių kambaryje, kuriame miegi. Naudok balkoną arba laiptinę.']]},
+ {t:'Bendruomenė',l:'Vienam daugiaaukštyje išgyventi gerokai sunkiau.',i:[
+  ['Kaimynai','Bendrauk ir junkis su kaimynais, kuriais pasitiki.'],
+  ['Bendras maistas','Gaminant kartu ant vieno degiklio sutaupoma iki 40 % kuro.'],
+  ['Vieniši vyresnio amžiaus žmonės','Tikrink juos – šaltyje rizika sveikatai išauga kelis kartus.','key']]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function hl(text,q){ if(!q) return esc(text);
+  const f=fold(text); let out='',p=0,k; while((k=f.indexOf(q,p))>=0){ out+=esc(text.slice(p,k))+'<mark>'+esc(text.slice(k,k+q.length))+'</mark>'; p=k+q.length; } return out+esc(text.slice(p)); }
+function draw(){
+  const q=fold($('#q').value.trim()); let h='',any=0;
+  S.forEach((s,si)=>{
+    const secHit=q&&fold(s.t+' '+s.l).includes(q);
+    const its=s.i.filter(it=>!q||secHit||fold(it[0]+' '+it[1]).includes(q));
+    if(!its.length) return; any=1;
+    h+=`<details${q?' open':''}><summary><span class="n">${si+1}</span><span class="t">${hl(s.t,q)}</span></summary><div class="b">`
+      +(s.l?`<p class="lead">${hl(s.l,q)}</p>`:'')
+      +its.map(it=>`<div class="it${it[2]?' '+it[2]:''}"><b>${hl(it[0],q)}</b><span>${hl(it[1],q)}</span></div>`).join('')+'</div></details>';
+  });
+  $('#list').innerHTML=h; $('#empty').hidden=!!any;
+}
+$('#q').addEventListener('input',draw);
+$('#all').onclick=()=>document.querySelectorAll('details').forEach(d=>d.open=true);
+$('#none').onclick=()=>document.querySelectorAll('details').forEach(d=>d.open=false);
+draw();
+</script>
+</body>
+</html>

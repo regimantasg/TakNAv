@@ -52,7 +52,10 @@ Viršuje esantis širdies mygtukas atidaro **TacMed** – taktinės pagalbos lau
 
 ## Nebylieji ženklai
 Mėlynas rankos mygtukas dešinėje kolonoje atidaro negarsinio valdymo signalų atmintinę (62 ženklai, iš mokomosios medžiagos 5–21 psl.): paieška, grupės, „Naudojimo taisyklės“, paspaudus – didelis paveikslėlis su aprašu, perjungimas brūkštelėjus. Veikia be interneto.
-Į GitHub įkelk `zenklai.html` ir visą aplanką `zenklai/` (62 .jpg).
+Į GitHub įkelk `zenklai.html` ir 62 paveikslėlius `nz-*.jpg` (šalia index.html).
+
+## Išgyvenimas
+Rudas mygtukas su namu ir liepsna (po ranka) – atmintinė, kaip išgyventi bute be šildymo, vandens ir elektros: šiluma, vanduo, sanitarija, virtuvė, šviesa ir ryšys, drėgmė, bendruomenė. Turi paiešką, veikia be interneto. Failas `isgyvenimas.html`.
 
 ## Pririšti žemėlapiai
 Kiekvienas pririštas žemėlapis išsaugomas automatiškai (Sluoksniai → **Mano žemėlapiai** arba pririšimo lange). Ten galima pervadinti, atidaryti, ištrinti ir **⇩ eksportuoti** – failas `.taknav.json` turi nuotrauką ir pririšimą. Taip žemėlapį pririši kompiuteryje, o telefone **Įkelti failą**.
