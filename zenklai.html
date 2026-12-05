@@ -79,11 +79,11 @@ function draw(){
   if(!shown.length){ $('#list').innerHTML='<div class="empty">Nieko nerasta.</div>'; return; }
   let h='', g=null, open=false;
   for(const i of shown){ const z=Z[i]; if(z.g!==g){ if(open) h+='</div>'; h+=`<h2>${esc(z.g)}</h2><div class="grid">`; g=z.g; open=true; }
-    h+=`<button class="c" data-i="${i}"><img src="zenklai/${esc(z.f)}" alt="${esc(z.n)}" loading="lazy"><span>${esc(z.n)}</span></button>`; }
+    h+=`<button class="c" data-i="${i}"><img src="${esc(z.f)}" alt="${esc(z.n)}" loading="lazy"><span>${esc(z.n)}</span></button>`; }
   $('#list').innerHTML=h+(open?'</div>':'');
 }
 function show(k){ cur=(k+shown.length)%shown.length; const z=Z[shown[cur]];
-  $('#lbName').textContent=z.n; $('#lbImg').src='zenklai/'+z.f; $('#lbImg').alt=z.n; $('#lbD').textContent=z.d||''; $('#lbC').textContent=`${cur+1} / ${shown.length}`; $('#lb').hidden=false; }
+  $('#lbName').textContent=z.n; $('#lbImg').src=z.f; $('#lbImg').alt=z.n; $('#lbD').textContent=z.d||''; $('#lbC').textContent=`${cur+1} / ${shown.length}`; $('#lb').hidden=false; }
 $('#list').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(b) show(shown.indexOf(+b.dataset.i)); });
 $('#q').addEventListener('input',draw);
 $('#lbX').onclick=()=>{ $('#lb').hidden=true; };
