@@ -50,6 +50,10 @@ Repo faile `nuolaidos.json` surašytos nuolaidos rodomos visiems skiltyje **Bend
 ## TacMed
 Viršuje esantis širdies mygtukas atidaro **TacMed** – taktinės pagalbos lauke (TFC) atmintinę pagal MARCH PAWS: kiekvienas etapas su veiksmais, kritiniais žingsniais (K) ir nuorodomis į JTS video bei įgūdžių korteles (nuorodos veikia tik su internetu, pati atmintinė – ir be jo). „← TakNav“ grąžina į žemėlapį.
 
+## Nebylieji ženklai
+Mėlynas rankos mygtukas dešinėje kolonoje atidaro negarsinio valdymo signalų atmintinę (62 ženklai, iš mokomosios medžiagos 5–21 psl.): paieška, grupės, „Naudojimo taisyklės“, paspaudus – didelis paveikslėlis su aprašu, perjungimas brūkštelėjus. Veikia be interneto.
+Į GitHub įkelk `zenklai.html` ir visą aplanką `zenklai/` (62 .jpg).
+
 ## Pririšti žemėlapiai
 Kiekvienas pririštas žemėlapis išsaugomas automatiškai (Sluoksniai → **Mano žemėlapiai** arba pririšimo lange). Ten galima pervadinti, atidaryti, ištrinti ir **⇩ eksportuoti** – failas `.taknav.json` turi nuotrauką ir pririšimą. Taip žemėlapį pririši kompiuteryje, o telefone **Įkelti failą**.
 

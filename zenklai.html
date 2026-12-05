@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nebylieji ženklai · TakNav</title>
+<meta name="theme-color" content="#1b2318">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* Nebylieji (negarsinio valdymo) ženklai – nuotraukų atmintinė, veikia be ryšio */
+:root{--bg:#1b2318;--pn:#232d1f;--pn2:#2c3827;--ln:#3d4a37;--ink:#eef2e8;--mut:#a7b29d;--acc:#ff6a2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:3;background:#11170f;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-bottom:1px solid var(--ln)}
+.top{display:flex;gap:10px;align-items:center;max-width:900px;margin:0 auto}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+h1{margin:0;font-size:21px;line-height:1.1;flex:1}
+input{font:inherit;font-size:16px;width:100%;min-height:44px;margin-top:10px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);background:#141a12;color:var(--ink);max-width:900px;display:block;margin-left:auto;margin-right:auto}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:900px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 40px)}
+details{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:4px 14px;margin-bottom:6px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details ul{margin:4px 0 12px;padding-left:20px}details li{margin-bottom:6px;color:#d7ddcf}
+h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.c{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:hidden;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.c img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd}
+.c span{display:block;padding:8px 10px;font-weight:600;font-size:15px;line-height:1.25}
+.empty{color:var(--mut);padding:20px 4px}
+#lb{position:fixed;inset:0;background:rgba(5,8,4,.96);z-index:10;display:flex;flex-direction:column}
+#lb[hidden]{display:none}
+#lbT{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px}
+#lbT b{flex:1;font-size:19px}
+#lbI{flex:1;display:flex;align-items:center;justify-content:center;padding:6px;touch-action:pan-y}
+#lbI img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+#lbD{padding:0 16px 6px;color:#d7ddcf;text-align:center;min-height:6px}
+#lbN{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 12px)}
+#lbN button,#lbT button{min-height:48px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);font:inherit;font-weight:600;padding:0 14px}
+#lbC{color:var(--mut);font-size:14px;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><a class="back" href="./" aria-label="Grįžti į TakNav žemėlapį">← TakNav</a><h1>Nebylieji ženklai</h1></div>
+ <input id="q" type="search" placeholder="Ieškoti ženklo, pvz. stok, priešas, vora" aria-label="Ieškoti ženklo" autocomplete="off">
+</header>
+<main>
+ <details>
+  <summary>Naudojimo taisyklės</summary>
+  <ul>
+   <li><b>Atkreipti dėmesį:</b> keletą kartų tyliai „psss“ arba keletą kartų pabarbenti pirštais per dėtuvę.</li>
+   <li>Į kai kuriuos signalus (pvz. „Priešas“, „Stok“) reaguojama <b>nedelsiant</b>.</li>
+   <li>Kai kuriuos (pvz. „Kliūtis“, „Kontrolinis taškas Nr. 3“) perduodi <b>toje pačioje vietoje</b>, kur tau jie buvo parodyti.</li>
+   <li>Nėra tinkamo ženklo – prieik artyn ir perduok <b>tyliai žodžiu</b>. Trūkstamus signalus galima sutarti iš anksto.</li>
+   <li><b>Nykštys aukštyn</b> – signalas pamatytas ir suprastas; <b>nykštys žemyn</b> – nesuprastas.</li>
+  </ul>
+ </details>
+ <div id="list"></div>
+ <p class="note">Šaltinis: mokomoji medžiaga „Negarsinio valdymo signalų perdavimas ir veikimas pagal juos“. Nuotraukos veikia ir be ryšio.</p>
+</main>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbName">
+ <div id="lbT"><b id="lbName"></b><button id="lbX" aria-label="Uždaryti">✕</button></div>
+ <div id="lbI"><img id="lbImg" alt=""></div>
+ <div id="lbD"></div>
+ <div id="lbN"><button id="lbP">← Ankstesnis</button><span id="lbC"></span><button id="lbF">Kitas →</button></div>
+</div>
+<script>
+{
+const Z=[{"f": "nz-05-1.jpg", "n": "Supratau / Gerai", "g": "Pagrindiniai", "d": "Iškeltas nykštys – signalas pamatytas ir suprastas. Nykštys žemyn – nesuprasta."}, {"f": "nz-05-2.jpg", "n": "Priešas", "g": "Pagrindiniai"}, {"f": "nz-05-3.jpg", "n": "Atkreipk dėmesį", "g": "Pagrindiniai"}, {"f": "nz-05-4.jpg", "n": "Pas mane", "g": "Pagrindiniai"}, {"f": "nz-06-1.jpg", "n": "Paskui mane / Sumažink atstumą", "g": "Pagrindiniai"}, {"f": "nz-06-2.jpg", "n": "Stok", "g": "Pagrindiniai"}, {"f": "nz-06-3.jpg", "n": "Gulk", "g": "Pagrindiniai"}, {"f": "nz-07-1.jpg", "n": "Paskubėk", "g": "Judėjimo greitis ir atstumas"}, {"f": "nz-07-2.jpg", "n": "Lėčiau", "g": "Judėjimo greitis ir atstumas"}, {"f": "nz-07-3.jpg", "n": "Sumažink atstumą", "g": "Judėjimo greitis ir atstumas"}, {"f": "nz-07-4.jpg", "n": "Padidink atstumą", "g": "Judėjimo greitis ir atstumas"}, {"f": "nz-08-1.jpg", "n": "Vora po viena", "g": "Rikiuotės"}, {"f": "nz-08-2.jpg", "n": "Laužyta vora", "g": "Rikiuotės"}, {"f": "nz-08-3.jpg", "n": "Strėlės antgalis / Kylys", "g": "Rikiuotės"}, {"f": "nz-08-4.jpg", "n": "Kovinė grandis", "g": "Rikiuotės"}, {"f": "nz-09-1.jpg", "n": "Užimk poziciją (a)", "g": "Pozicija ir priedanga"}, {"f": "nz-09-2.jpg", "n": "Užimk poziciją (b)", "g": "Pozicija ir priedanga"}, {"f": "nz-09-3.jpg", "n": "Į priedangą (a)", "g": "Pozicija ir priedanga"}, {"f": "nz-09-4.jpg", "n": "Į priedangą (b)", "g": "Pozicija ir priedanga"}, {"f": "nz-10-1.jpg", "n": "Pasitaisyk maskuotę", "g": "Pozicija ir priedanga"}, {"f": "nz-10-2.jpg", "n": "Kvapas", "g": "Pozicija ir priedanga"}, {"f": "nz-10-3.jpg", "n": "Susirinkti / Žiedinė gynyba", "g": "Pozicija ir priedanga"}, {"f": "nz-11-1.jpg", "n": "Kontrolinis taškas (a)", "g": "Kontroliniai taškai ir vietos"}, {"f": "nz-11-2.jpg", "n": "Kontrolinis taškas (b)", "g": "Kontroliniai taškai ir vietos"}, {"f": "nz-11-3.jpg", "n": "Kontrolinis taškas Nr.1 (c)", "g": "Kontroliniai taškai ir vietos"}, {"f": "nz-12-1.jpg", "n": "Galutinė susitikimo vieta (a)", "g": "Kontroliniai taškai ir vietos"}, {"f": "nz-12-2.jpg", "n": "Galutinė susitikimo vieta (b)", "g": "Kontroliniai taškai ir vietos"}, {"f": "nz-12-3.jpg", "n": "Galutinė susitikimo vieta (c)", "g": "Kontroliniai taškai ir vietos"}, {"f": "nz-12-4.jpg", "n": "Minos", "g": "Kontroliniai taškai ir vietos"}, {"f": "nz-13-1.jpg", "n": "Žvalgyba", "g": "Žvalgyba"}, {"f": "nz-13-2.jpg", "n": "Žvalgybos grupė", "g": "Žvalgyba"}, {"f": "nz-13-3.jpg", "n": "Rekognoskuotė", "g": "Žvalgyba"}, {"f": "nz-13-4.jpg", "n": "Civilis", "g": "Žvalgyba"}, {"f": "nz-14-1.jpg", "n": "Staigi pasala", "g": "Pasala ir ryšys"}, {"f": "nz-14-2.jpg", "n": "Klausyk", "g": "Pasala ir ryšys"}, {"f": "nz-14-3.jpg", "n": "Ryšininkas", "g": "Pasala ir ryšys"}, {"f": "nz-15-1.jpg", "n": "Patikslink žemėlapį", "g": "Navigacija ir skaičiavimas"}, {"f": "nz-15-2.jpg", "n": "Skaičiuok žingsnius", "g": "Navigacija ir skaičiavimas"}, {"f": "nz-15-3.jpg", "n": "Suskaičiuok karius", "g": "Navigacija ir skaičiavimas"}, {"f": "nz-15-4.jpg", "n": "Namas „Rombu“", "g": "Navigacija ir skaičiavimas"}, {"f": "nz-16-1.jpg", "n": "Išsiskleisti", "g": "Veiksmai"}, {"f": "nz-16-2.jpg", "n": "Atakuok", "g": "Veiksmai"}, {"f": "nz-16-3.jpg", "n": "Pridenk", "g": "Veiksmai"}, {"f": "nz-16-4.jpg", "n": "„Judėjimas ir dengimas“", "g": "Veiksmai"}, {"f": "nz-17-1.jpg", "n": "Kliūtis", "g": "Kliūtys ir pavojingos zonos"}, {"f": "nz-17-2.jpg", "n": "Pavojinga zona", "g": "Kliūtys ir pavojingos zonos"}, {"f": "nz-17-3.jpg", "n": "„Emblemavimu“", "g": "Kliūtys ir pavojingos zonos"}, {"f": "nz-17-4.jpg", "n": "„Tuneliu“", "g": "Kliūtys ir pavojingos zonos"}, {"f": "nz-18-1.jpg", "n": "Atstumai", "g": "Atstumai ir kuprinės"}, {"f": "nz-18-2.jpg", "n": "Atviros vietovės dydis", "g": "Atstumai ir kuprinės"}, {"f": "nz-18-3.jpg", "n": "Nusiimk kuprinę", "g": "Atstumai ir kuprinės"}, {"f": "nz-18-4.jpg", "n": "Užsidėk kuprinę", "g": "Atstumai ir kuprinės"}, {"f": "nz-19-1.jpg", "n": "Grandies vadas", "g": "Vadai"}, {"f": "nz-19-2.jpg", "n": "Skyrininkas", "g": "Vadai"}, {"f": "nz-19-3.jpg", "n": "Būrininkas", "g": "Vadai"}, {"f": "nz-19-4.jpg", "n": "Būrio vadas", "g": "Vadai"}, {"f": "nz-20-1.jpg", "n": "Minosvaidis", "g": "Ginklai"}, {"f": "nz-20-2.jpg", "n": "Prieštankinis", "g": "Ginklai"}, {"f": "nz-21-1.jpg", "n": "Oro pavojus (a)", "g": "Pavojai"}, {"f": "nz-21-2.jpg", "n": "Oro pavojus (b)", "g": "Pavojai"}, {"f": "nz-21-3.jpg", "n": "MNG (a)", "g": "Pavojai", "d": "MNG – masinio naikinimo ginklai."}, {"f": "nz-21-4.jpg", "n": "MNG (b)", "g": "Pavojai", "d": "MNG – masinio naikinimo ginklai."}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[„“"”]/g,'');
+let shown=Z.map((_,i)=>i), cur=0;
+function draw(){
+  const q=norm($('#q').value.trim());
+  shown=Z.map((z,i)=>i).filter(i=>!q||norm(Z[i].n+' '+Z[i].g+' '+(Z[i].d||'')).includes(q));
+  if(!shown.length){ $('#list').innerHTML='<div class="empty">Nieko nerasta.</div>'; return; }
+  let h='', g=null, open=false;
+  for(const i of shown){ const z=Z[i]; if(z.g!==g){ if(open) h+='</div>'; h+=`<h2>${esc(z.g)}</h2><div class="grid">`; g=z.g; open=true; }
+    h+=`<button class="c" data-i="${i}"><img src="zenklai/${esc(z.f)}" alt="${esc(z.n)}" loading="lazy"><span>${esc(z.n)}</span></button>`; }
+  $('#list').innerHTML=h+(open?'</div>':'');
+}
+function show(k){ cur=(k+shown.length)%shown.length; const z=Z[shown[cur]];
+  $('#lbName').textContent=z.n; $('#lbImg').src='zenklai/'+z.f; $('#lbImg').alt=z.n; $('#lbD').textContent=z.d||''; $('#lbC').textContent=`${cur+1} / ${shown.length}`; $('#lb').hidden=false; }
+$('#list').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(b) show(shown.indexOf(+b.dataset.i)); });
+$('#q').addEventListener('input',draw);
+$('#lbX').onclick=()=>{ $('#lb').hidden=true; };
+$('#lbP').onclick=()=>show(cur-1); $('#lbF').onclick=()=>show(cur+1);
+document.addEventListener('keydown',e=>{ if($('#lb').hidden) return; if(e.key==='ArrowRight') show(cur+1); if(e.key==='ArrowLeft') show(cur-1); if(e.key==='Escape') $('#lb').hidden=true; });
+let sx=null; $('#lbI').addEventListener('pointerdown',e=>{ sx=e.clientX; }); $('#lbI').addEventListener('pointerup',e=>{ if(sx==null) return; const d=e.clientX-sx; sx=null; if(Math.abs(d)>50) show(cur+(d<0?1:-1)); });
+draw();
+}
+</script>
+</body>
+</html>
