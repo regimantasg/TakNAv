@@ -229,14 +229,16 @@ a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radi
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const G = GEO, D = G.D, VERSION='2026-12-17 · v28';
+const G = GEO, D = G.D, VERSION='2026-12-17 · v29';
 
 /* ---------- Būsena ---------- */
 const SOURCES = {
   osm:  {name:'OpenStreetMap', url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', max:19, attr:'© OpenStreetMap'},
   topo: {name:'OpenTopoMap (reljefas)', url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', max:17, attr:'© OpenStreetMap, SRTM | © OpenTopoMap'},
   sat:  {name:'Esri palydovinis', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', max:19, attr:'© Esri, Maxar, Earthstar Geographics'},
-  ort: {name:'ORT10LT ortofoto (Lietuva)', url:'https://www.geoportal.lt/mapproxy/rest/services/nzt_ort10lt_recent_wm/MapServer/tile/{z}/{y}/{x}', max:19, attr:'© NŽT, ORT10LT, geoportal.lt'},
+  // ORT10LT: savas plytelių tinklelis (pradžia -20037700; 33265069.154), 0 lygis = z7, 11 lygis = z18
+  ort: {name:'ORT10LT ortofoto (Lietuva)', url:'https://www.geoportal.lt/mapproxy/rest/services/nzt_ort10lt_recent_wm/MapServer/tile/{z}/{y}/{x}', max:18, attr:'© NŽT, ORT10LT, geoportal.lt',
+        og:{x:(-20037700+20037508.342789244)/40075016.68557849, y:(20037508.342789244-33265069.1542248)/40075016.68557849, zoff:7}, noDl:true},
   custom:{name:'Savas šablonas (URL)', url:'', max:20, attr:''}
 };
 // Miškų kadastras (VMT, geoportal.lt): kvartalų ir sklypų ribos – permatomas sluoksnis
@@ -361,12 +363,19 @@ function visTiles(z){
 }
 function drawTiles(so=src()){
   if(!so.url) return;
-  const z=Math.max(0,Math.min(so.max,Math.round(view.z))), v=visTiles(z), T=256*v.s;
+  const og=so.og, z=Math.max(0,Math.min(so.max,Math.round(view.z)));
+  if(og && z<og.zoff) return;
+  let v=visTiles(z), T=256*v.s;
+  if(og){ // poslinktas tinklelis: perskaičiuojam matomas eilutes ir stulpelius
+    const wx=v.wx-og.x*v.n*256, wy=v.wy-og.y*v.n*256;
+    v={...v, wx, wy, x0:Math.max(0,Math.floor((wx-W/2/v.s)/256)), x1:Math.floor((wx+W/2/v.s)/256), y0:Math.max(0,Math.floor((wy-H/2/v.s)/256)), y1:Math.floor((wy+H/2/v.s)/256)};
+  }
+  const lv=og?z-og.zoff:z, kmax=og?Math.min(4,lv):4;
   for(let y=v.y0;y<=v.y1;y++) for(let x=v.x0;x<=v.x1;x++){
-    const xx=((x%v.n)+v.n)%v.n, dx=(x*256-v.wx)*v.s+W/2, dy=(y*256-v.wy)*v.s+H/2;
-    const im=getTile(tUrl(so.url,z,xx,y));
+    const xx=og?x:((x%v.n)+v.n)%v.n, dx=(x*256-v.wx)*v.s+W/2, dy=(y*256-v.wy)*v.s+H/2;
+    const im=getTile(tUrl(so.url,lv,xx,y));
     if(im){ cx.drawImage(im,dx,dy,T+.5,T+.5); continue; }
-    for(let k=1;k<=4 && z-k>=0;k++){ const pi=getTile(tUrl(so.url,z-k,xx>>k,y>>k),false); if(pi){ const sub=256/2**k; cx.drawImage(pi,(xx%2**k)*sub,(y%2**k)*sub,sub,sub,dx,dy,T+.5,T+.5); break; } }
+    for(let k=1;k<=kmax && lv-k>=0;k++){ const pi=getTile(tUrl(so.url,lv-k,xx>>k,y>>k),false); if(pi){ const sub=256/2**k; cx.drawImage(pi,(xx%2**k)*sub,(y%2**k)*sub,sub,sub,dx,dy,T+.5,T+.5); break; } }
   }
 }
 
@@ -865,6 +874,7 @@ function dlgLayers(){
     $('#lAc').onchange=e=>{ S.autocache=e.target.checked; save(); };
     $('#lZ').onchange=showCnt;
     $('#lDl').onclick=async()=>{ const so=src(); if(!so.url) return toast('Nėra šaltinio');
+      if(src().noDl) return toast('ORT10LT paslauga neleidžia masinio atsisiuntimo. Peržiūrėtos plytelės vis tiek įsimenamos – pravažiuok rajoną su ryšiu, arba atsisiųsk Esri.',7000);
       if(S.base==='osm'||S.base==='topo') return toast('OpenStreetMap ir OpenTopoMap taisyklės draudžia masinį atsisiuntimą. Rinkis Esri palydovinį arba savą šaltinį; peržiūrėtos plytelės vis tiek įsimenamos.',7000);
       const c=cnt(); if(c.n>4000) return toast(`Per daug (${c.n}). Priartink arba mažink lygius – riba 4000.`);
       const list=[]; for(let z=c.z0;z<=c.z1;z++){ const v=visTiles(z); for(let y=v.y0;y<=v.y1;y++) for(let x=v.x0;x<=v.x1;x++){ const xx=((x%v.n)+v.n)%v.n; list.push(tUrl(so.url,z,xx,y)); if(S.forOn&&z>=FOREST.min&&z<=FOREST.max) list.push(forestUrl(z,xx,y)); } }
