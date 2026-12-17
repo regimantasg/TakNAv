@@ -57,6 +57,9 @@ Mėlynas rankos mygtukas dešinėje kolonoje atidaro negarsinio valdymo signalų
 ## Išgyvenimas
 Rudas mygtukas su namu ir liepsna (po ranka) – atmintinė, kaip išgyventi bute be šildymo, vandens ir elektros: šiluma, vanduo, sanitarija, virtuvė, šviesa ir ryšys, drėgmė, bendruomenė. Turi paiešką, veikia be interneto. Failas `isgyvenimas.html`.
 
+## Miškų kvartalai ir ORT10LT
+Sluoksniuose: „Miškų kvartalai ir sklypai“ – Valstybinės miškų tarnybos kadastro ribos (geoportal.lt), permatomai virš žemėlapio, matosi priartinus. Bazinis žemėlapis „ORT10LT ortofoto (Lietuva)“ – Nacionalinės žemės tarnybos ortofoto. Abu galima atsisiųsti offline kartu su matomu plotu.
+
 ## Pririšti žemėlapiai
 Kiekvienas pririštas žemėlapis išsaugomas automatiškai (Sluoksniai → **Mano žemėlapiai** arba pririšimo lange). Ten galima pervadinti, atidaryti, ištrinti ir **⇩ eksportuoti** – failas `.taknav.json` turi nuotrauką ir pririšimą. Taip žemėlapį pririši kompiuteryje, o telefone **Įkelti failą**.
 

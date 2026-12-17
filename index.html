@@ -229,16 +229,22 @@ a.sms{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radi
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const G = GEO, D = G.D, VERSION='2026-12-05 · v26';
+const G = GEO, D = G.D, VERSION='2026-12-17 · v28';
 
 /* ---------- Būsena ---------- */
 const SOURCES = {
   osm:  {name:'OpenStreetMap', url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', max:19, attr:'© OpenStreetMap'},
   topo: {name:'OpenTopoMap (reljefas)', url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', max:17, attr:'© OpenStreetMap, SRTM | © OpenTopoMap'},
   sat:  {name:'Esri palydovinis', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', max:19, attr:'© Esri, Maxar, Earthstar Geographics'},
+  ort: {name:'ORT10LT ortofoto (Lietuva)', url:'https://www.geoportal.lt/mapproxy/rest/services/nzt_ort10lt_recent_wm/MapServer/tile/{z}/{y}/{x}', max:19, attr:'© NŽT, ORT10LT, geoportal.lt'},
   custom:{name:'Savas šablonas (URL)', url:'', max:20, attr:''}
 };
-const S = {pp100:65, unit:'m', azRef:'grid', decl:0, digits:5, base:'osm', custom:'', baseOn:true, tacOn:true, tacAlpha:.85, gridOn:true, autocache:true, demOn:true};
+// Miškų kadastras (VMT, geoportal.lt): kvartalų ir sklypų ribos – permatomas sluoksnis
+const FOREST={name:'Miškų kvartalai', max:17, min:11, attr:'Miškų kadastras © VMT, geoportal.lt',
+  bases:['https://www.geoportal.lt/mapproxy/vmt_mkd/MapServer','https://www.geoportal.lt/mapproxy/rest/services/vmt_mkd/MapServer'], bi:0};
+function forestUrl(z,x,y){ const R=20037508.342789244, s=2*R/2**z, x0=-R+x*s, y1=R-y*s;
+  return `${FOREST.bases[FOREST.bi]}/export?bbox=${x0.toFixed(2)},${(y1-s).toFixed(2)},${(x0+s).toFixed(2)},${y1.toFixed(2)}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&dpi=96&f=image`; }
+const S = {pp100:65, unit:'m', azRef:'grid', decl:0, digits:5, base:'osm', custom:'', baseOn:true, tacOn:true, tacAlpha:.85, gridOn:true, autocache:true, demOn:true, forOn:false, forAlpha:1};
 let points = [], route = [], ctrl = [], view = {X:.5696, Y:.3225, z:7};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let alts=[], routeId=null, routeName='';
@@ -317,7 +323,7 @@ function centerOn(p,z){ [view.X,view.Y]=G.merc(p.lat,p.lon); if(z) view.z=Math.m
 const tcache=new Map(); const tq=[]; let tact=0; let cacheP=null;
 const tileCache = () => cacheP || (cacheP = ('caches' in self) ? caches.open('taknav-tiles').catch(()=>null) : Promise.resolve(null));
 const src = () => S.base==='custom' ? {...SOURCES.custom, url:S.custom} : SOURCES[S.base];
-const tUrl = (u,z,x,y) => u.replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{s}','abc'[(x+y)%3]);
+const tUrl = (u,z,x,y) => typeof u==='function' ? u(z,x,y) : u.replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{s}','abc'[(x+y)%3]);
 function getTile(url, load=true){
   let t=tcache.get(url);
   if(t){ if(t.img){ tcache.delete(url); tcache.set(url,t); } return t.img; }
@@ -336,9 +342,13 @@ function warnBlocked(code){
   const fileMode=location.protocol==='file:';
   toast(`${src().name}: plytelės užblokuotos (${code}). `+(fileMode?'Atidarius iš failo OSM/OpenTopoMap neveikia – pasirink Sluoksniai → Esri palydovinis arba paleisk per localhost.':'Pasirink kitą šaltinį Sluoksniuose.'),8000);
 }
+let forErrN=0, forWarned=false;
+function forestFail(code){ if(++forErrN===4 && FOREST.bi===0){ FOREST.bi=1; forErrN=0; [...tcache.keys()].forEach(k=>k.includes('vmt_mkd')&&tcache.delete(k)); render(); return; }
+  if(forErrN>=6 && FOREST.bi===1 && !forWarned){ forWarned=true; toast(`Miškų kvartalai: geoportal.lt neatsako (${code}). Patikrink ryšį arba bandyk vėliau.`,7000); } }
 async function loadTile(url,t){
-  try{ const r=await fetchTile(url,S.autocache); t.img=await createImageBitmap(await r.blob()); }
+  try{ const r=await fetchTile(url,S.autocache); t.img=await createImageBitmap(await r.blob()); if(url.includes('vmt_mkd')) forErrN=0; }
   catch(e){
+    if(url.includes('vmt_mkd')){ if(url.startsWith(FOREST.bases[FOREST.bi]+'/')) forestFail(e.http||'tinklas'); if(e.http){ setTimeout(()=>tcache.delete(url),60000); return; } }
     if(e.http){ if(e.http===403||e.http===418||e.http===429) warnBlocked(e.http); setTimeout(()=>tcache.delete(url),60000); return; }
     // tinklo / CORS klaida – bandome paprastą paveiksliuką (be kešavimo)
     try{ const im=new Image(); im.referrerPolicy='strict-origin-when-cross-origin'; im.src=url; await im.decode(); t.img=im; }catch(_){ setTimeout(()=>tcache.delete(url),20000); return; } }
@@ -349,8 +359,8 @@ function visTiles(z){
   const n=2**z, s=2**(view.z-z), wx=view.X*n*256, wy=view.Y*n*256;
   return {n, s, wx, wy, x0:Math.floor((wx-W/2/s)/256), x1:Math.floor((wx+W/2/s)/256), y0:Math.max(0,Math.floor((wy-H/2/s)/256)), y1:Math.min(n-1,Math.floor((wy+H/2/s)/256))};
 }
-function drawTiles(){
-  const so=src(); if(!so.url) return;
+function drawTiles(so=src()){
+  if(!so.url) return;
   const z=Math.max(0,Math.min(so.max,Math.round(view.z))), v=visTiles(z), T=256*v.s;
   for(let y=v.y0;y<=v.y1;y++) for(let x=v.x0;x<=v.x1;x++){
     const xx=((x%v.n)+v.n)%v.n, dx=(x*256-v.wx)*v.s+W/2, dy=(y*256-v.wy)*v.s+H/2;
@@ -419,6 +429,7 @@ function draw(){
   rq=false; cx.setTransform(dpr,0,0,dpr,0,0); cx.fillStyle='#d9ddd0'; cx.fillRect(0,0,W,H);
   if(S.baseOn) drawTiles();
   if(S.tacOn && tac){ cx.globalAlpha=S.tacAlpha; cx.imageSmoothingQuality='high'; const s=ws(); cx.drawImage(tac.cv,sx(tac.X0),sy(tac.Y0),(tac.X1-tac.X0)*s,(tac.Y1-tac.Y0)*s); cx.globalAlpha=1; }
+  if(S.forOn && view.z>=FOREST.min-.5){ cx.globalAlpha=S.forAlpha; drawTiles({url:forestUrl,max:FOREST.max}); cx.globalAlpha=1; }
   if(S.gridOn) drawGrid();
   cx.textAlign='center'; cx.textBaseline='middle';
   alts.forEach(a=>{ const A=refLL(a.a), B=refLL(a.b); if(!A||!B) return; const [x1,y1]=toScr(A),[x2,y2]=toScr(B);
@@ -460,7 +471,7 @@ function readout(){
   const from = gps ? ['Nuo tavęs',gps] : route.length ? [`Nuo ${wn(route.length-1)}`,route[route.length-1]] : null;
   if(from){ const l=leg(from[1],c); $('#roS').textContent=`${from[0]}: ${fAz(l.az)} · ${fD(l.d)}`; } else $('#roS').textContent=`Tinklelis ${G.toUTM(c.lat,c.lon).zone} zona · mastelis ~${Math.round(mpp()*100)/100} m/px`;
 }
-function placeAttr(){ const a=$('#attr'); a.textContent=[S.baseOn?(src().attr||''):'', S.demOn?'Aukščiai: Mapzen/AWS Terrain Tiles':''].filter(Boolean).join(' · '); a.hidden=!a.textContent; a.style.bottom=($('#sheet').offsetHeight+6)+'px'; }
+function placeAttr(){ const a=$('#attr'); a.textContent=[S.baseOn?(src().attr||''):'', S.forOn?FOREST.attr:'', S.demOn?'Aukščiai: Mapzen/AWS Terrain Tiles':''].filter(Boolean).join(' · '); a.hidden=!a.textContent; a.style.bottom=($('#sheet').offsetHeight+6)+'px'; }
 
 /* ---------- Gestai ---------- */
 function gestures(el,h){
@@ -825,6 +836,8 @@ function dlgLayers(){
   <label class="chk"><input type="checkbox" id="lT" ${S.tacOn?'checked':''} ${tac?'':'disabled'}> Taktinis žemėlapis ${tac?'':'<span class="note">(dar nepririštas)</span>'}</label>
   <div class="f"><label for="lA">Taktinio neskaidrumas: <b id="lAv">${Math.round(S.tacAlpha*100)}%</b></label><input id="lA" type="range" min="10" max="100" value="${Math.round(S.tacAlpha*100)}"></div>
   <div class="row" style="margin-top:0"><button id="lLib">Mano žemėlapiai</button></div>
+  <label class="chk"><input type="checkbox" id="lF" ${S.forOn?'checked':''}> Miškų kvartalai ir sklypai <span class="note">(VMT kadastras, matosi priartinus)</span></label>
+  <div class="f" id="lFw"><label for="lFa">Kvartalų ryškumas: <b id="lFav">${Math.round(S.forAlpha*100)}%</b></label><input id="lFa" type="range" min="30" max="100" value="${Math.round(S.forAlpha*100)}"></div>
   <label class="chk"><input type="checkbox" id="lG" ${S.gridOn?'checked':''}> MGRS tinklelis</label>
   <label class="chk"><input type="checkbox" id="lD" ${S.demOn?'checked':''}> Aukščiai ir šlaitų spalvinimas <span class="note">(reljefo duomenys, ~30 m tikslumu)</span></label>
   <div class="f"><label>Offline (be ryšio)</label>
@@ -835,7 +848,7 @@ function dlgLayers(){
    <div class="row"><button id="lClr">Ištrinti offline plyteles</button></div></div>`, b=>{
     $('#lS').value=S.base; const cw=()=>$('#lCw').hidden=S.base!=='custom'; cw();
     const est=async()=>{ try{ const e=await navigator.storage.estimate(); $('#lN').dataset.u=`Užimta: ${(e.usage/1048576).toFixed(0)} MB`; }catch(_){} };
-    const cnt=()=>{ const so=src(), z0=Math.round(view.z), z1=Math.min(so.max,z0+(+$('#lZ').value)); let n=0; for(let z=z0;z<=z1;z++){ const v=visTiles(z); n+=(v.x1-v.x0+1)*(v.y1-v.y0+1); } return {n,z0,z1}; };
+    const cnt=()=>{ const so=src(), z0=Math.round(view.z), z1=Math.min(so.max,z0+(+$('#lZ').value)); let n=0; for(let z=z0;z<=z1;z++){ const v=visTiles(z); n+=(v.x1-v.x0+1)*(v.y1-v.y0+1); if(S.forOn&&z>=FOREST.min&&z<=FOREST.max) n+=(v.x1-v.x0+1)*(v.y1-v.y0+1); } return {n,z0,z1}; };
     const showCnt=()=>{ const c=cnt(); $('#lDl').textContent=`Atsisiųsti (${c.n} pl.)`; };
     showCnt(); est();
     $('#lB').onchange=e=>{ S.baseOn=e.target.checked; render(); placeAttr(); save(); };
@@ -845,13 +858,16 @@ function dlgLayers(){
     $('#lA').oninput=e=>{ S.tacAlpha=e.target.value/100; $('#lAv').textContent=e.target.value+'%'; render(); save(); };
     $('#lLib').onclick=()=>{ closeDlg(); dlgLib(); };
     $('#lD').onchange=e=>{ S.demOn=e.target.checked; profCache.clear(); changed(); placeAttr(); if(!card.hidden) showCard(); };
+    const fw=()=>$('#lFw').hidden=!S.forOn; fw();
+    $('#lF').onchange=e=>{ S.forOn=e.target.checked; forErrN=0; forWarned=false; fw(); showCnt(); render(); placeAttr(); save(); if(S.forOn&&view.z<FOREST.min-.5) toast('Miškų kvartalai matosi priartinus (apie 1 km ekrane).'); };
+    $('#lFa').oninput=e=>{ S.forAlpha=e.target.value/100; $('#lFav').textContent=e.target.value+'%'; render(); save(); };
     $('#lG').onchange=e=>{ S.gridOn=e.target.checked; render(); save(); };
     $('#lAc').onchange=e=>{ S.autocache=e.target.checked; save(); };
     $('#lZ').onchange=showCnt;
     $('#lDl').onclick=async()=>{ const so=src(); if(!so.url) return toast('Nėra šaltinio');
       if(S.base==='osm'||S.base==='topo') return toast('OpenStreetMap ir OpenTopoMap taisyklės draudžia masinį atsisiuntimą. Rinkis Esri palydovinį arba savą šaltinį; peržiūrėtos plytelės vis tiek įsimenamos.',7000);
       const c=cnt(); if(c.n>4000) return toast(`Per daug (${c.n}). Priartink arba mažink lygius – riba 4000.`);
-      const list=[]; for(let z=c.z0;z<=c.z1;z++){ const v=visTiles(z); for(let y=v.y0;y<=v.y1;y++) for(let x=v.x0;x<=v.x1;x++) list.push(tUrl(so.url,z,((x%v.n)+v.n)%v.n,y)); }
+      const list=[]; for(let z=c.z0;z<=c.z1;z++){ const v=visTiles(z); for(let y=v.y0;y<=v.y1;y++) for(let x=v.x0;x<=v.x1;x++){ const xx=((x%v.n)+v.n)%v.n; list.push(tUrl(so.url,z,xx,y)); if(S.forOn&&z>=FOREST.min&&z<=FOREST.max) list.push(forestUrl(z,xx,y)); } }
       if(S.demOn){ const v=visTiles(DEMZ); for(let y=v.y0;y<=v.y1;y++) for(let x=v.x0;x<=v.x1;x++) list.push(demUrl(((x%v.n)+v.n)%v.n,y)); }
       const total=list.length; let done=0, bad=0; $('#lDl').disabled=true;
       const worker=async()=>{ while(list.length){ const u=list.pop(); try{ await fetchTile(u,true); }catch(_){ bad++; } done++; const pb=$('#lPb'); if(pb){ pb.style.width=(100*done/total)+'%'; $('#lN').textContent=`${done} / ${total}${bad?` · nepavyko ${bad}`:''}`; } } };
